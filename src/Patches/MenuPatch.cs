@@ -36,10 +36,42 @@ public static class ModMenu
         new() { Ru = "Предатели",   En = "Impostors",   Filter = o => o.Tab == OptTab.Impostor },
         new() { Ru = "Нейтралы",    En = "Neutrals",    Filter = o => o.Tab == OptTab.Neutral },
         new() { Ru = "Призраки",    En = "Ghosts",      Filter = o => o.Tab == OptTab.Ghost },
+        new() { Ru = "Мини-игры",   En = "Mini-games",  Filter = o => o.Tab == OptTab.Mini },
         new() { Ru = "Мистики",     En = "Mystics",     Filter = o => o.Tab == OptTab.Mystic },
         new() { Ru = "Музыка",      En = "Music",       Filter = o => o.Tab == OptTab.Music },
         new() { Ru = "Вирусы",      En = "Virus",       Filter = o => false },
     };
+
+    // Автопроверка ноутбука: страницы, номера страниц в коде и все настройки.
+    public static void SelfCheck(Action<string> bad, Action<string> ok)
+    {
+        string[] need = { null, null, "Crewmates", "Impostors", "Neutrals", "Ghosts", null, "Mystics" };
+        for (int i = 2; i < need.Length; i++)
+            if (need[i] != null && (i >= Pages.Length || Pages[i].En != need[i]))
+                bad($"laptop: page {i} must be {need[i]} (the code uses this number), now it is {(i < Pages.Length ? Pages[i].En : "missing")}");
+        foreach (var name in new[] { "System", "Game", "Mini-games", "Music", "Virus" })
+            if (!Pages.Any(p => p.En == name)) bad("laptop: page missing: " + name);
+        foreach (var p in Pages)
+        {
+            if (string.IsNullOrWhiteSpace(p.Ru) || string.IsNullOrWhiteSpace(p.En)) bad("laptop: a page has an empty name");
+            else if (p.En != "Virus" && !Opt.All.Any(o => p.Filter(o))) bad("laptop: page " + p.En + " has no settings at all");
+        }
+        foreach (var o in Opt.All)
+        {
+            int shown = Pages.Count(p => p.Filter(o));
+            if (shown == 0 && o.Tab != OptTab.Hidden) bad($"laptop: option {o.Id} (tab {o.Tab}) is not shown on any page");
+            else if (shown > 1) bad($"laptop: option {o.Id} (tab {o.Tab}) is shown on {shown} pages");
+            if ((o.NameRu == null) != (o.NameEn == null)) bad($"laptop: option {o.Id} has a name in only one language");
+            if (o.NameRu == null && !Translator.Has("opt." + o.Id)) bad($"laptop: option {o.Id} has no name (no NameRu/NameEn and no translation)");
+            if (o.NameRu != null && (string.IsNullOrWhiteSpace(o.NameRu) || string.IsNullOrWhiteSpace(o.NameEn))) bad($"laptop: option {o.Id} has an empty name");
+            try { if (o.ValueText == null) bad($"laptop: option {o.Id} shows no value"); }
+            catch (Exception e) { bad($"laptop: option {o.Id} value crashed: {e.GetBaseException().Message}"); }
+            if (o is IntOpt io && (io.Value < io.Min || io.Value > io.Max)) bad($"laptop: option {o.Id} is out of range ({io.Value}, allowed {io.Min}..{io.Max})");
+        }
+        foreach (var g in Opt.All.GroupBy(o => o.Tab + ":" + o.Id).Where(g => g.Count() > 1))
+            bad("laptop: two options share one setting key " + g.Key + " (they would change together)");
+        ok($"laptop: {Pages.Length} pages, {Opt.All.Count} options checked");
+    }
 
     static GameSettingMenu menu;
     static GameObject panel;
@@ -66,6 +98,7 @@ public static class ModMenu
             case "Neutrals": return new Color32(255, 152, 0, 255);
             case "Ghosts": return new Color32(176, 190, 197, 255);
             case "Mystics": return new Color32(156, 70, 220, 255);
+            case "Mini-games": return new Color32(236, 64, 122, 255);
             case "Music": return new Color32(255, 214, 0, 255);
             case "Virus": return new Color32(102, 187, 106, 255);
             default: return fallback;
@@ -140,7 +173,7 @@ public static class ModMenu
 
         Vector3 pPre = m.GamePresetsButton.transform.localPosition;
         float colX = pPre.x, w = 1.5f, rowH = 0.3f;
-        Vector3 btnScale = new Vector3(0.52f, 0.45f, 1f);
+        Vector3 btnScale = new Vector3(0.44f, 0.38f, 1f);
         Func<int, Vector3> cell = k => new Vector3(colX + (k % 2 == 0 ? -w * 0.5f : w * 0.5f), pPre.y - rowH * (k / 2), pPre.z);
         try
         {
@@ -318,11 +351,11 @@ public static class ModMenu
         float sp = GameOptionsMenu.SPACING_Y * Opts.RowSpacing.Value;
         float y = startY;
 
-        if ((page >= 2 && page <= 4) || page == 6 || Pages[page].En == "Virus")
+        if ((page >= 2 && page <= 4) || page == 7 || Pages[page].En == "Virus")
         {
-            var team = page == 2 ? OptTab.Crewmate : page == 3 ? OptTab.Impostor : page == 6 ? OptTab.Mystic : OptTab.Neutral;
+            var team = page == 2 ? OptTab.Crewmate : page == 3 ? OptTab.Impostor : page == 7 ? OptTab.Mystic : OptTab.Neutral;
             bool vpage = Pages[page].En == "Virus";
-            foreach (var role in Opts.Roles.Where(r => vpage ? Extra33.VirusTeam.Contains(r.Id) : (r.Tab == team && !(team == OptTab.Neutral && Extra33.VirusTeam.Contains(r.Id)))))
+            foreach (var role in Opts.Roles.Where(r => vpage ? ExtraRoles.VirusTeam.Contains(r.Id) : (r.Tab == team && !(team == OptTab.Neutral && ExtraRoles.VirusTeam.Contains(r.Id)))))
             {
                 var rr = role;
                 Add(MakeCategory(rr.Colored(ru), y), y);

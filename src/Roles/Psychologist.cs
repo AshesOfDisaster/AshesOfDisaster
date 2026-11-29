@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace AshesOfDisaster;
 
-public static class Psy
+public static class Psychologist
 {
     static readonly System.Random rng = new();
     static readonly Dictionary<byte, float> last = new();
@@ -36,7 +36,7 @@ public static class Psy
                     if (b != null && Vector2.Distance(pos, (Vector2)b.transform.position) < 3.5f) { sawBody.Add(p.PlayerId); break; }
             }
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("Psy.Tick: " + e.Message); }
+        catch (Exception e) { Plugin.Logger.LogWarning("Psychologist.Tick: " + e.Message); }
     }
 
     public static int Left(byte id) => Math.Max(0, Opts.PsyMaxUses.Value - (uses.TryGetValue(id, out var u) ? u : 0));

@@ -12,6 +12,7 @@ public static class Ghosts
     public static BoolOpt On;
     public static IntOpt Uses, PossKills, PossCd;
     public static BoolOpt PossOn, HelperOn;
+    public static IntOpt PoltChance, HelperChance, PossChance;
     public static IntOpt HelperMax, HelperCd, HelperTime;
     static readonly System.Random rng = new();
     static readonly Dictionary<byte, int> used = new();
@@ -39,12 +40,12 @@ public static class Ghosts
         "silence hides the impostor", "ash falls on the guilty", "check everyone in medbay", "do not trust the quiet one"
     };
 
-    public static (string ru, string en, string color, BoolOpt on, Opt[] extras)[] Roles => RolesBase.Concat(Extra33.GhostRoles()).ToArray();
+    public static (string ru, string en, string color, BoolOpt on, Opt[] extras)[] Roles => RolesBase.Concat(ExtraRoles.GhostRoles()).ToArray();
     static (string ru, string en, string color, BoolOpt on, Opt[] extras)[] RolesBase => new[]
     {
-        ("Полтергейст", "Poltergeist", "#CE93D8", On, new Opt[] { Uses }),
-        ("Помощник по заданиям", "Task Helper", "#80CBC4", HelperOn, new Opt[] { HelperMax, HelperCd, HelperTime }),
-        ("Вселенец", "Possessor", "#FF8A80", PossOn, new Opt[] { PossKills, PossCd }),
+        ("Полтергейст", "Poltergeist", "#CE93D8", On, new Opt[] { PoltChance, Uses }),
+        ("Помощник по заданиям", "Task Helper", "#80CBC4", HelperOn, new Opt[] { HelperChance, HelperMax, HelperCd, HelperTime }),
+        ("Вселенец", "Possessor", "#FF8A80", PossOn, new Opt[] { PossChance, PossKills, PossCd }),
     };
 
     public static void Define(ConfigFile c)
@@ -85,7 +86,21 @@ public static class Ghosts
         PossOn.ShortRu = "Включён"; PossOn.ShortEn = "Enabled";
         PossKills.ShortRu = "Убийств за игру"; PossKills.ShortEn = "Kills per game";
         PossCd.ShortRu = "Перезарядка убийства (с)"; PossCd.ShortEn = "Kill cooldown (s)";
+        PoltChance = Chance(c, "PoltergeistChance", "Полтергейст", "Poltergeist");
+        HelperChance = Chance(c, "TaskHelperChance", "Помощник по заданиям", "Task Helper");
+        PossChance = Chance(c, "PossessorChance", "Вселенец", "Possessor");
     }
+
+    static IntOpt Chance(ConfigFile c, string key, string ru, string en)
+    {
+        var o = new IntOpt(key, OptTab.Ghost, 100, 0, 100, 5, c);
+        o.NameRu = ru + ": шанс (%)"; o.NameEn = en + ": chance (%)";
+        o.GroupRu = "Призраки"; o.GroupEn = "Ghosts";
+        o.ShortRu = "Шанс (%)"; o.ShortEn = "Chance (%)";
+        return o;
+    }
+
+    static bool Roll(IntOpt chance) => chance == null || rng.Next(100) < chance.Value;
 
     static readonly Dictionary<byte, byte> host = new();
     static readonly Dictionary<byte, int> killsUsed = new();
@@ -120,18 +135,20 @@ public static class Ghosts
         if (AmongUsClient.Instance == null || AmongUsClient.Instance.GameState != InnerNetClient.GameStates.Started) return;
         foreach (var p in PlayerControl.AllPlayerControls.ToArray())
         {
-            if (!Dead(p) || p.AmOwner || told.Contains(p.PlayerId)) continue;
+            if (!Dead(p) || told.Contains(p.PlayerId)) continue;
             bool ru = Translator.IsRu(p);
-            if (Extra33.TryGhost(p, ImpTeam(p) ? "imp" : IsNeutral(p) ? "other" : "crew")) { told.Add(p.PlayerId); continue; }
+            if (ExtraRoles.TryGhost(p, ImpTeam(p) ? "imp" : IsNeutral(p) ? "other" : "crew")) { told.Add(p.PlayerId); continue; }
             if (ImpTeam(p))
             {
                 if (PossOn == null || !PossOn.Value) continue;
-                told.Add(p.PlayerId); Plugin.Logger.LogInfo($"Ghost role: {p.Data.PlayerName} -> Possessor");
+                told.Add(p.PlayerId);
+                if (!Roll(PossChance)) { Plugin.Logger.LogInfo($"Ghost role: {p.Data.PlayerName} -> none (chance)"); continue; }
+                Plugin.Logger.LogInfo($"Ghost role: {p.Data.PlayerName} -> Possessor");
                 Utils.SendSecret(p, ru
                     ? $"Ты Вселенец (призрак-предатель). В раунде напиши /haunt ID, чтобы вселиться в живого предателя (список: /haunt). Тогда ты видишь, где он и кто рядом, а /hk убивает ближайшего мирного его руками (убийств за игру: {PossKills.Value}). Вселение до собрания."
                     : $"You are the Possessor (impostor ghost). In a round type /haunt ID to possess a living impostor (list: /haunt). You then see where he is and who is near, and /hk kills the nearest crewmate with his hands (kills per game: {PossKills.Value}). Possession lasts until the next meeting.");
             }
-            else if (IsHelper(p))
+            else if (IsHelper(p) && Roll(HelperChance))
             {
                 told.Add(p.PlayerId); Plugin.Logger.LogInfo($"Ghost role: {p.Data.PlayerName} -> Task Helper");
                 Utils.SendSecret(p, ru
@@ -141,7 +158,9 @@ public static class Ghosts
             else
             {
                 if (On == null || !On.Value) continue;
-                told.Add(p.PlayerId); Plugin.Logger.LogInfo($"Ghost role: {p.Data.PlayerName} -> Poltergeist");
+                told.Add(p.PlayerId);
+                if (!Roll(PoltChance)) { Plugin.Logger.LogInfo($"Ghost role: {p.Data.PlayerName} -> none (chance)"); continue; }
+                Plugin.Logger.LogInfo($"Ghost role: {p.Data.PlayerName} -> Poltergeist");
                 Utils.SendSecret(p, ru
                     ? $"Ты Полтергейст (роль призраков). На собрании напиши /boo, и всем придёт случайное слово от тебя без имени. Осталось раз: {Uses.Value}."
                     : $"You are the Poltergeist (ghost role). In a meeting type /boo and everyone gets a random word from you, with no name. Uses left: {Uses.Value}.");
@@ -273,7 +292,7 @@ public static class Ghosts
     public static string MyRole(PlayerControl p, bool ru)
     {
         if (!Dead(p)) return null;
-        var xg = Extra33.GhostOf(p); if (xg != null) return Extra33.GhostDesc(xg, ru);
+        var xg = ExtraRoles.GhostOf(p); if (xg != null) return ExtraRoles.GhostDesc(xg, ru);
         if (ImpTeam(p)) return PossOn != null && PossOn.Value ? Desc("possessor", ru) : null;
         if (IsHelper(p)) return Desc("helper", ru);
         return On != null && On.Value ? Desc("poltergeist", ru) : null;
@@ -284,7 +303,7 @@ public static class Ghosts
         q = q.ToLowerInvariant();
         foreach (var k in new[] { "poltergeist", "possessor", "helper" })
             if (Name(k, true).ToLowerInvariant().StartsWith(q) || Name(k, false).ToLowerInvariant().StartsWith(q)) return Name(k, ru) + " (" + (ru ? "роль призраков" : "ghost role") + ")\n" + Desc(k, ru);
-        return Extra33.GhostFind(q, ru);
+        return ExtraRoles.GhostFind(q, ru);
     }
 
     public static string List(bool ru) => (ru ? "Призраки: " : "Ghosts: ") + string.Join(", ", new[] { "poltergeist", "possessor", "helper" }.Select(k => Name(k, ru)));
@@ -305,7 +324,7 @@ public static class Ghosts
 
     public static bool Handle(PlayerControl me, string cmd, string[] a = null)
     {
-        if (Extra33.HandleGhost(me, cmd, a ?? Array.Empty<string>())) return true;
+        if (ExtraRoles.HandleGhost(me, cmd, a ?? Array.Empty<string>())) return true;
         if (cmd == "haunt" || cmd == "possess" || cmd == "hk") return HandlePossess(me, cmd, a ?? Array.Empty<string>());
         if (cmd == "task" || cmd == "helper" || cmd == "solve") return HandleHelper(me, cmd, a ?? Array.Empty<string>());
         return HandleBoo(me, cmd, a);

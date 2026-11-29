@@ -61,6 +61,7 @@ public static class Commands
         new() { Name = "scare", UsageRu = "ID", UsageEn = "ID", DescRu = "фантом: напугать живого не-предателя", DescEn = "phantom: scare a living non-impostor" },
         new() { Name = "swap", UsageRu = "ID ID", UsageEn = "ID ID", DescRu = "шутник-призрак: поменять местами двух живых", DescEn = "ghost trickster: swap two living players" },
         new() { Name = "wisp", UsageRu = "ID", UsageEn = "ID", DescRu = "огонёк: увести живого игрока к двери", DescEn = "wisp: lead a living player to a door" },
+        new() { Name = "curse", UsageRu = "ID", UsageEn = "ID", DescRu = "кричащий ангел: проклясть живого игрока, на 5 секунд он ничего не видит", DescEn = "screaming angel: curse a living player, he sees nothing for 5 seconds" },
         new() { Name = "share", HostOnly = true, DescRu = "отправка кода комнаты в Discord: включена или нет, что отправлено, защита от спама", DescEn = "room code sharing to Discord: on or off, what was sent, spam protection" },
         new() { Name = "who", HostOnly = true, DescRu = "кто какую роль получил (только хост)", DescEn = "who got which role (host only)" },
         new() { Name = "role", HostOnly = true, UsageRu = "ID|ник роль | none | clear", UsageEn = "ID|name role | none | clear", DescRu = "выдать роль игроку, например /role 3 Сантехник (в лобби заранее или сразу в игре), /role 3 none забирает роль, /role clear сбрасывает всё, /role без аргументов показывает список", DescEn = "give a player a role, for example /role 3 Plumber (in the lobby in advance or right now), /role 3 none takes it away, /role clear resets everything, /role alone shows the list" },
@@ -96,7 +97,7 @@ public static class Commands
             var tab = g == 1 ? OptTab.Crewmate : g == 2 ? OptTab.Impostor : g == 5 ? OptTab.Mystic : OptTab.Neutral;
             title = g == 1 ? (ru ? "Мирные" : "Crew") : g == 2 ? (ru ? "Предатели" : "Impostors") : g == 5 ? (ru ? "Мистики" : "Mystics") : g == 6 ? (ru ? "Команда вирусов" : "Virus team") : (ru ? "Нейтралы" : "Neutrals");
             col = g == 1 ? "#78DCE6" : g == 2 ? "#FF4D4D" : g == 5 ? "#CE93D8" : g == 6 ? "#9CCC65" : "#FFAB1B";
-            foreach (var r in Opts.Roles.Where(x => x.Tab == tab && (g == 6 ? Extra33.VirusTeam.Contains(x.Id) : !(g == 3 && Extra33.VirusTeam.Contains(x.Id))) && (!onlyOn || x.Chance.Value > 0))) items.Add("<" + r.Color + ">" + (ru ? r.Ru : r.En));
+            foreach (var r in Opts.Roles.Where(x => x.Tab == tab && (g == 6 ? ExtraRoles.VirusTeam.Contains(x.Id) : !(g == 3 && ExtraRoles.VirusTeam.Contains(x.Id))) && (!onlyOn || x.Chance.Value > 0))) items.Add("<" + r.Color + ">" + (ru ? r.Ru : r.En));
         }
         var msgs = new List<string>();
         if (onlyOn && items.Count == 0) return msgs;
@@ -195,7 +196,7 @@ public static class Commands
                         }
                         string Grp(params string[] ns) => string.Join(" ", ns.Select(n => Find(n)).Where(c => c != null && (!c.HostOnly || host)).Select(c => "/" + c.Name));
                         var help = (ru ? "<b>Главное:</b> " : "<b>Main:</b> ") + Grp("m", "r", "tip", "ab", "id", "lang") + "\n"
-                                 + (ru ? "<b>Призраки:</b> " : "<b>Ghosts:</b> ") + Grp("boo", "haunt", "hk", "task", "solve", "ward", "sense", "scare", "swap", "wisp") + "\n"
+                                 + (ru ? "<b>Призраки:</b> " : "<b>Ghosts:</b> ") + Grp("boo", "haunt", "hk", "task", "solve", "ward", "sense", "scare", "swap", "wisp", "curse") + "\n"
                                  + (ru ? "<b>Прочее:</b> " : "<b>Other:</b> ") + Grp("perk", "bounty", "games", "now", "t", "color", "v", "tpout", "tpin", "report");
                         if (host) help += "\n" + (ru ? "<b>Хост:</b> " : "<b>Host:</b> ") + Grp("o", "start", "cancel", "end", "kill", "kick", "ban", "unban", "block", "role", "who", "tag", "say", "ac", "dump");
                         help += "\n" + (ru ? "Про одну команду: /h команда. Не знаешь, с чего начать - пиши /m." : "About one command: /h command. Not sure where to start - type /m.");
@@ -391,7 +392,7 @@ public static class Commands
                     }
 
                 case "ab":
-                    if (Psy.Use(sender, a) || Roles30.UseMeeting(sender, a)) return true;
+                    if (Psychologist.Use(sender, a) || ClassicRoles.UseMeeting(sender, a)) return true;
                     if (!host) { Say(ru ? "Эту способность включает питомец: погладь его. Командой /ab работают только способности на собрании." : "This ability is used with the pet: pet it. Only meeting abilities work with /ab."); return true; }
                     RoleLogic.UseAbility(sender, "cmd");
                     return true;

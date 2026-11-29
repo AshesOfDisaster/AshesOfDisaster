@@ -76,7 +76,7 @@ public static class Opts
     public static IntOpt AutoStartPlayers, AutoStartDelay;
     public static BoolOpt UseBanList, UseDenyNames, KickLowLevel, KickNoFriendCode;
     public static IntOpt MinLevel;
-    public static BoolOpt NoEndFewPlayers, NoGameEnd, SyncButtonMode, DisableCloseDoors, GhostSeeRoles, NameStatus, RevealOnExile, PetForAll, TeamSwap;
+    public static BoolOpt NoEndFewPlayers, NoGameEnd, SyncButtonMode, DisableCloseDoors, GhostSeeRoles, NameStatus, RevealOnExile, PetForAll, TeamSwap, GameSummary;
     public static IntOpt SyncedButtonCount, KillCooldownPercent;
     public static IntOpt BuilderCooldown, CloudMax, CloudRadius, CloudFlash, CloudStormChance, PsyCooldown, PsyMaxUses, PsyFailChance, WelderMax, WelderCooldown, DowserCooldown, DowserRadius, PinkCook, PinkMax, PinkPurity, PinkSaleCooldown, SmokeMax, SmokeLife, SmokeKill, SmokeRadius, SmokeCooldown, ShroomUses, ShroomCooldown, ShroomSeconds, PlumberUses, PlumberCooldown, TwinRadius, TwinCooldown, ForemanChance, NavCooldown, HoundCooldown, PrankCooldown, CrowCooldown, CrowUses, DefectorWrong, ReflectChance;
     public static BoolOpt CloudStormMarker, HostAuthority, ButtonAbilities;
@@ -166,6 +166,7 @@ public static class Opts
         KickNoFriendCode = new("KickNoFriendCode", OptTab.System, false, c);
 
         NoGameEnd           = new("NoGameEnd",           OptTab.Game, false, c);
+        GameSummary         = new("GameSummary",         OptTab.Game, true, c);
         NoEndFewPlayers     = new("NoEndFewPlayers",     OptTab.Game, true, c);
         SyncButtonMode      = new("SyncButtonMode",      OptTab.Game, false, c);
         SyncedButtonCount   = new("SyncedButtonCount",   OptTab.Game, 10, 1, 100, 1, c);
@@ -184,7 +185,7 @@ public static class Opts
         Grp("Комната", "Room", ShareRoom);
         Grp("Лобби", "Lobby", AnyPlayers, AutoStart, AutoStartPlayers, AutoStartDelay, Welcome, PlayerCommands, ChatColors, ChatNoLimit);
         Grp("Защита", "Protection", UseBanList, UseDenyNames, KickLowLevel, MinLevel, KickNoFriendCode);
-        Grp("Настройки игры", "Game settings", NoGameEnd, NoEndFewPlayers, SyncButtonMode, SyncedButtonCount, KillCooldownPercent, DisableCloseDoors, GhostSeeRoles, NameStatus, RevealOnExile, PetForAll, TeamSwap);
+        Grp("Настройки игры", "Game settings", NoGameEnd, NoEndFewPlayers, SyncButtonMode, SyncedButtonCount, KillCooldownPercent, DisableCloseDoors, GhostSeeRoles, NameStatus, RevealOnExile, PetForAll, TeamSwap, GameSummary);
 
         AddRole(c, "Builder", "Строитель", "Builder", "#C98B3E", OptTab.Crewmate,
             "Мирный. Погладь питомца рядом с дверью: ближайшая дверь закроется на несколько секунд и откроется сама. Это видят и слышат все. [Питомец]",
@@ -275,12 +276,12 @@ public static class Opts
         ReflectChance       = Extra("Reflector", new IntOpt("ReflectChance", OptTab.Neutral, 50, 0, 100, 5, c), "Шанс отражения (%)", "Reflect chance (%)");
         BuilderCooldown     = Extra("Builder", new IntOpt("BuilderCooldown", OptTab.Crewmate, 25, 5, 90, 5, c), "Перезарядка закрытия двери (сек)", "Door closing cooldown (sec)");
 
-        Roles30.Define(c);
-        Roles75.Define(c);
+        ClassicRoles.Define(c);
+        ExpansionRoles.Define(c);
         Joker.Define(c);
         Alchemist.Define(c);
         MysticRoles.Define(c);
-        Witch.Define(c); Extra33.Define(c); Freeman.Define(c); God.Define(c);
+        Witch.Define(c); ExtraRoles.Define(c); Freeman.Define(c); God.Define(c);
         Fat.Define(c);
         Anticheat.Define(c);
         Extras.Define(c);

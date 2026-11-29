@@ -96,7 +96,7 @@ public static class NameInfo
         bool host = p.AmOwner && Opts.HostBadge.Value;
         int fs = Fat.NameSize(p);
         bool big = fs > 105;
-        string horse = Extra33.HorseArt(p);
+        string horse = ExtraRoles.HorseArt(p);
         if (!host && string.IsNullOrEmpty(tg) && !big && horse == null) return null;
         string res = host ? "<#00FFFF>" + n + "</color>" : n;
         if (big) res = "<size=" + fs + "%>" + res + "</size>";

@@ -6,7 +6,7 @@ using UnityEngine;
 namespace AshesOfDisaster;
 
 // Принтер (метки, выбор люком) и Кнопка (касание запускает способность игрока).
-public static partial class Extra33
+public static partial class ExtraRoles
 {
     public static readonly HashSet<string> VirusTeam = new() { "Skibidi", "Spore", "Ransom", "Mutant", "Pathogen" };
     static readonly Dictionary<byte, int> psel = new();
@@ -48,7 +48,7 @@ public static partial class Extra33
             var t = Others(owner).FirstOrDefault(x => Vector2.Distance(x.GetTruePosition(), sp.Pos) <= 1.5f);
             if (t == null) continue;
             spots.Remove(sp);
-            if (sp.Kind == "ptrap") { Roles30.FreezePlayer(t, 4f); H(owner, T(ru, $"В твою ловушку попал {Nm(t)}: замер на 4 с.", $"{Nm(t)} hit your trap: frozen for 4 s.")); }
+            if (sp.Kind == "ptrap") { ClassicRoles.FreezePlayer(t, 4f); H(owner, T(ru, $"В твою ловушку попал {Nm(t)}: замер на 4 с.", $"{Nm(t)} hit your trap: frozen for 4 s.")); }
             else { RoleLogic.FlashPlayer(t, 3f); H(owner, T(ru, $"Твоя вспышка сработала на {Nm(t)}.", $"Your flash went off on {Nm(t)}.")); }
         }
     }
@@ -271,7 +271,7 @@ public static partial class Extra33
         {
             if (kv.Value.Id != "Ransom" || kv.Key == u.PlayerId) continue;
             var rp = Utils.GetPlayer(kv.Key);
-            if (!Alive(rp) || Roles75.IsMuted(rp) || Vector2.Distance(rp.GetTruePosition(), u.GetTruePosition()) > 4f) continue;
+            if (!Alive(rp) || ExpansionRoles.IsMuted(rp) || Vector2.Distance(rp.GetTruePosition(), u.GetTruePosition()) > 4f) continue;
             bool uru = Translator.IsRu(u);
             if (!spots.Any(x => x.Kind == "ransom" && x.Target == u.PlayerId) && spots.Count(x => x.Kind == "ransom" && x.Owner == rp.PlayerId) < 2)
             {
@@ -308,7 +308,7 @@ public static partial class Extra33
             {
                 float dur = Mathf.Max(2, G("TimeStopSec"));
                 int n = 0;
-                foreach (var o in Others(p)) { Roles30.FreezePlayer(o, dur); Utils.SendSecret(o, T(Translator.IsRu(o), "Время остановлено!", "Time is stopped!"), 1, false); n++; }
+                foreach (var o in Others(p)) { ClassicRoles.FreezePlayer(o, dur); Utils.SendSecret(o, T(Translator.IsRu(o), "Время остановлено!", "Time is stopped!"), 1, false); n++; }
                 foreach (var tm in timers) tm.At += dur;
                 foreach (var sp in spots) { sp.Until += dur; if (sp.Next > 0f) sp.Next += dur; }
                 H(p, T(ru, $"Время остановлено на {dur:0} с. Замерло игроков: {n}.", $"Time stopped for {dur:0} s. Frozen players: {n}."));

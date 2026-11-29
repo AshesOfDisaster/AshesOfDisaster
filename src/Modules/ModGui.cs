@@ -37,15 +37,16 @@ public class ModGui : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.F8)) ModPanel.Toggle();
         Music.Tick();
+        MiniGames.Tick();
         Optimizer.Tick();
-        Psy.Tick();
+        Psychologist.Tick();
         Welder.Tick();
         PetAll.Tick();
         SelfTest.Tick();
-        NR.Tick();
+        RoleHub.Tick();
         ModMenu.Tick();
         Utils.PumpOutbox();
-        if (Utils.AmHost && Utils.InLobby && RoleState.Assigned.Count > 0 && !SelfTest.Running) RoleLogic.Reset();
+        if (Utils.AmHost && Utils.InLobby && RoleState.Assigned.Count > 0 && !SelfTest.Running) { GameSummary.Announce(); RoleLogic.Reset(); }
         RoleLogic.Tick();
         NameInfo.Tick();
         if (!Utils.AmHost || !Utils.InLobby) { AutoStartAt = -1f; welcome.Clear(); return; }

@@ -90,7 +90,7 @@ public static class God
             known[p.PlayerId] = true;
             if (F(p.PlayerId) > 0) faith[p.PlayerId] = F(p.PlayerId) - 1;
             int next = M(p.PlayerId);
-            Extra33.QueueBoot(p.PlayerId, ventId);
+            ExtraRoles.QueueBoot(p.PlayerId, ventId);
             var m = Modes[next];
             bool ru = Translator.IsRu(p);
             H(p, T(ru, $"Режим (смена стоит 1 веру): {m.Ru}. {m.DescRu}. Цена: {m.Cost}, вера: {F(p.PlayerId)}.", $"Mode: {m.En}. {m.DescEn}. Cost: {m.Cost}, faith: {F(p.PlayerId)}."));
@@ -212,7 +212,7 @@ public static class God
             var others = PlayerControl.AllPlayerControls.ToArray().Where(o => Alive(o) && o.PlayerId != p.PlayerId).ToList();
             if (idx == 5)
             {
-                foreach (var o in others) Roles30.FreezePlayer(o, 6f);
+                foreach (var o in others) ClassicRoles.FreezePlayer(o, 6f);
                 H(p, T(ru, "Время остановилось на 6 секунд.", "Time has stopped for 6 seconds."));
             }
             else if (idx == 6)

@@ -272,7 +272,7 @@ public static class Markers
         {
             foreach (var it in src) d[it.key] = (it.owner, it.pos, it.ru, it.en, it.color);
         }
-        Add(Extra33.Items()); Add(Roles30.Items()); Add(Roles75.Items()); Add(Smoker.Items()); Add(NR.Items()); Add(Freeman.Items());
+        Add(ExtraRoles.Items()); Add(ClassicRoles.Items()); Add(ExpansionRoles.Items()); Add(Smoker.Items()); Add(RoleHub.Items()); Add(Freeman.Items());
         return d;
     }
 }

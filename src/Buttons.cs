@@ -13,7 +13,7 @@ public static class Buttons
 {
     public static bool On => Opts.ButtonAbilities != null && Opts.ButtonAbilities.Value;
 
-    static readonly HashSet<string> PetRoles = new() { "Mutant", "Pathogen", "PlagueDoctor", "Fan", "Watcher", "Beacon", "Sapper", "Coach", "Telegraphist", "Banisher", "Bomber", "Spy", "Gravedigger", "Silencer", "Collector", "Broker", "Boomerang", "Sorcerer", "Sentry", "Intercessor", "Forensic", "Minelayer", "Trapper", "Hypnotist", "Joker", "Reaper", "Poisoner", "Hunter", "Executioner", "Detonator", "Sleeper", "Plague", "Teacher", "Gardener", "Thief", "Necromancer", "Runologist", "Interrogator", "Sealer", "Snarer", "Beguiler", "Pouncer", "Taskmaster", "Coroner", "Tripper", "Dazer", "Digger", "Liquidator", "Duelist", "Arsonist", "Herbalist", "Welder", "Smoker", "Cloud", "Witch", "Builder", "Freeman", "Ventbomber", "Ventsleuth", "Portalist", "Mirrorer", "Charon", "Switcher", "Pinkman", "Prankster", "Lurer", "Carousel", "Ghoul", "Meteor", "Returner", "Navigator", "Hearthkeeper", "Distracter", "Mercenary", "Pawnbroker", "Tracker", "Psychologist", "Investigator", "Tripwire", "Stash", "Landmark", "Xray", "Handout", "Shadower", "Scapegoat", "Looter", "Spikes", "Hangman", "Crowdbane", "Bloodsucker", "Wounder", "Sniper", "Judge", "Vulture", "Finalist", "Trigger", "Breaker", "Blesser", "Fate", "Omen", "Palmist", "Printer", "Button", "TimeStop", "Skibidi", "Spore", "Ransom", "Magnet", "Radar", "Guardian", "Snowman", "Hook", "Shover", "Stunner", "Exchanger", "Shuffler", "Warper" };
+    internal static readonly HashSet<string> PetRoles = new() { "Mutant", "Pathogen", "PlagueDoctor", "Fan", "Sapper", "Coach", "Telegraphist", "Banisher", "Bomber", "Spy", "Gravedigger", "Silencer", "Collector", "Broker", "Sentry", "Intercessor", "Forensic", "Minelayer", "Hypnotist", "Joker", "Reaper", "Poisoner", "Hunter", "Executioner", "Detonator", "Sleeper", "Plague", "Teacher", "Gardener", "Thief", "Necromancer", "Runologist", "Interrogator", "Sealer", "Snarer", "Beguiler", "Pouncer", "Taskmaster", "Coroner", "Tripper", "Dazer", "Digger", "Liquidator", "Duelist", "Arsonist", "Herbalist", "Welder", "Smoker", "Cloud", "Witch", "Builder", "Freeman", "Ventbomber", "Ventsleuth", "Portalist", "Mirrorer", "Charon", "Switcher", "Pinkman", "Prankster", "Lurer", "Carousel", "Ghoul", "Meteor", "Returner", "Hearthkeeper", "Distracter", "Mercenary", "Pawnbroker", "Tracker", "Psychologist", "Investigator", "Tripwire", "Stash", "Landmark", "Xray", "Handout", "Shadower", "Scapegoat", "Looter", "Spikes", "Hangman", "Crowdbane", "Bloodsucker", "Wounder", "Sniper", "Judge", "Vulture", "Finalist", "Trigger", "Breaker", "Blesser", "Fate", "Omen", "Palmist", "Printer", "Button", "TimeStop", "Skibidi", "Spore", "Ransom", "Magnet", "Radar", "Guardian", "Snowman", "Hook", "Shover", "Stunner", "Key", "Exchanger", "Shuffler", "Warper" };
 
     public static bool UsesPet(string id) => id != null && PetRoles.Contains(id);
 
@@ -55,13 +55,13 @@ public static class Buttons
         if (!Ready() || p == null || p.Data == null || p.Data.IsDead) return;
         if (!RoleState.Assigned.TryGetValue(p.PlayerId, out var vr) || PetRoles.Contains(vr.Id) || RT(p) != "Engineer") return;
         RoleLogic.OnPet(p, "vent");
-        Extra33.QueueBoot(p.PlayerId, id);
+        ExtraRoles.QueueBoot(p.PlayerId, id);
     }
 
     public static bool Ghost(PlayerControl p, PlayerControl target)
     {
         if (!Utils.AmHost || !On || p == null || p.Data == null || !p.Data.IsDead) return false;
-        return Extra33.GhostButton(p, target);
+        return ExtraRoles.GhostButton(p, target);
     }
 
     public static bool NeutralBlocked(PlayerControl p)
