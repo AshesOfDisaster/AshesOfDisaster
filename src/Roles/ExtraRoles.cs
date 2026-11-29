@@ -7,7 +7,7 @@ using UnityEngine;
 namespace AshesOfDisaster;
 
 // 28 новых ролей (10 нейтралов, 5 мистиков, 10 предателей, 3 мирных) и 5 ролей призраков.
-public static partial class Extra33
+public static partial class ExtraRoles
 {
     class Spec
     {
@@ -78,7 +78,7 @@ public static partial class Extra33
                 bp.MyPhysics.RpcBootFromVent(b.vent);
                 if (b.tries < 2) bq.Add((b.pid, b.vent, now + 1.2f, b.tries + 1));
             }
-            catch (Exception e) { Plugin.Logger.LogWarning("Extra33.Boot: " + e.Message); }
+            catch (Exception e) { Plugin.Logger.LogWarning("ExtraRoles.Boot: " + e.Message); }
         }
     }
 
@@ -163,7 +163,7 @@ public static partial class Extra33
                 }
             }
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("Extra33.OnVent: " + e.Message); }
+        catch (Exception e) { Plugin.Logger.LogWarning("ExtraRoles.OnVent: " + e.Message); }
     }
 
     static float nextTick;
@@ -284,10 +284,10 @@ public static partial class Extra33
             {
                 var t = Nearest(p, G("HunterRadius") / 10f, o => true);
                 if (t == null) { H(p, T(ru, "В радиусе выстрела никого нет.", "Nobody in shooting range.")); return false; }
-                if (rng.Next(100) >= G("HunterChance")) { H(p, T(ru, "Промах!", "A miss!")); return true; }
+                if (rng.Next(100) >= G("HunterHit")) { H(p, T(ru, "Промах!", "A miss!")); return true; }
                 return Strike(p, t);
             });
-        E("Hunter", "HunterChance", 60, 10, 100, 10, "Шанс попасть (%)", "Hit chance (%)");
+        E("Hunter", "HunterHit", 60, 10, 100, 10, "Шанс попасть (%)", "Hit chance (%)");
         E("Hunter", "HunterRadius", 60, 20, 100, 5, "Дальность выстрела (десятые доли метра)", "Shot range (tenths of a meter)");
         S("Executioner", "Палач", "Executioner", "#B71C1C", N, 30, 0, "питомец: казнь без свидетелей", "pet: execute with no witnesses",
             "Нейтрал. Для сервера ты настоящий предатель. Питомец казнит ближайшего игрока (до 1,8 м), но только когда в радиусе 6 м нет других живых игроков. [Питомец]",
@@ -353,7 +353,7 @@ public static partial class Extra33
             {
                 var t = Nearest(p, 2.5f, o => !timers.Any(x => x.Kind == "sleep" && x.Target == o.PlayerId));
                 if (t == null) { H(p, T(ru, "Рядом никого (до 2,5 м).", "Nobody within 2.5 m.")); return false; }
-                Roles30.FreezePlayer(t, 3f);
+                ClassicRoles.FreezePlayer(t, 3f);
                 timers.Add(new Timed { Kind = "sleep", Owner = p.PlayerId, Target = t.PlayerId, At = Time.time + 3.2f });
                 H(p, T(ru, $"{Nm(t)} засыпает.", $"{Nm(t)} falls asleep."));
                 return true;
@@ -475,7 +475,7 @@ public static partial class Extra33
             {
                 bool had = RoleLogic.ShieldArmed.Contains(p.PlayerId);
                 if (!had) { RoleLogic.ShieldArmed.Add(p.PlayerId); RoleLogic.ShieldUsed.Remove(p.PlayerId); }
-                Roles30.FreezePlayer(p, 8f);
+                ClassicRoles.FreezePlayer(p, 8f);
                 hides.Add(new Hide { Id = p.PlayerId, At = Time.time + 8f, Added = !had });
                 H(p, T(ru, "Ты затаился на 8 секунд под щитом.", "You hide for 8 seconds under a shield."));
                 return true;
@@ -504,7 +504,7 @@ public static partial class Extra33
                 var me = p.GetTruePosition();
                 var list = Others(p).Where(o => !IsImp(o) && Vector2.Distance(me, o.GetTruePosition()) <= 3.5f).ToList();
                 if (list.Count == 0) { H(p, T(ru, "Некого оглушать.", "Nobody to stun.")); return false; }
-                foreach (var o in list) Roles30.FreezePlayer(o, 2.5f);
+                foreach (var o in list) ClassicRoles.FreezePlayer(o, 2.5f);
                 H(p, T(ru, $"Оглушено: {list.Count}.", $"Stunned: {list.Count}."));
                 return true;
             });
@@ -798,7 +798,7 @@ public static partial class Extra33
                     if (!Alive(t)) { H(p, T(ru, "Пассажир сбежал.", "The passenger is gone.")); return false; }
                     if (!RandomDoor(out var dest)) { H(p, T(ru, "Переправа не удалась.", "The crossing failed.")); return false; }
                     Commands.Tp(p, dest); Commands.Tp(t, dest);
-                    Roles30.FreezePlayer(t, 3f);
+                    ClassicRoles.FreezePlayer(t, 3f);
                     timers.Add(new Timed { Kind = "ferry", Owner = p.PlayerId, Target = t.PlayerId, At = Time.time + 3.2f });
                     H(p, T(ru, $"Переправа: {Utils.RoomName(dest, true)}.", $"Crossing: {Utils.RoomName(dest, false)}."));
                     return true;
@@ -913,7 +913,7 @@ public static partial class Extra33
                 var t = Nearest(p, 5f, o => !IsImp(o));
                 if (t == null) { H(p, T(ru, "Рядом нет цели (до 5 м).", "No target nearby (within 5 m).")); return false; }
                 if (!RandomDoor(out var dest)) return false;
-                Commands.Tp(t, dest); Roles30.FreezePlayer(t, 2f);
+                Commands.Tp(t, dest); ClassicRoles.FreezePlayer(t, 2f);
                 H(p, T(ru, $"{Nm(t)} уведён: {Utils.RoomName(dest, true)}.", $"{Nm(t)} led away: {Utils.RoomName(dest, false)}."));
                 return true;
             });
@@ -1102,7 +1102,7 @@ public static partial class Extra33
                 string hkey = hid + ":" + hv.PlayerId;
                 if (horseHit.TryGetValue(hkey, out var ht) && now - ht < 5f) continue;
                 horseHit[hkey] = now;
-                Roles30.FreezePlayer(hv, 1.5f);
+                ClassicRoles.FreezePlayer(hv, 1.5f);
                 H(hp, T(ru, $"Ты сбил {Nm(hv)}.", $"You knocked down {Nm(hv)}."));
                 Utils.SendSecret(hv, Translator.IsRu(hv) ? "Тебя сбил конь!" : "A horse knocked you down!");
             }
@@ -1234,7 +1234,7 @@ public static partial class Extra33
                 else
                 {
                     var frozen = Others(p).Where(x => InElectrical(x.GetTruePosition())).ToList();
-                    foreach (var o in frozen) Roles30.FreezePlayer(o, 4f);
+                    foreach (var o in frozen) ClassicRoles.FreezePlayer(o, 4f);
                     string fix = FixLights();
                     if (frozen.Count == 0 && fix == null) { H(p, T(ru, "В электрощитовой никого нет и свет в порядке.", "Nobody in Electrical and the lights are fine.")); return false; }
                     H(p, T(ru, $"Контроль: замерло {frozen.Count}." + (fix != null ? " Свет починен." : ""), $"Control: frozen {frozen.Count}." + (fix != null ? " Lights fixed." : "")));
@@ -1269,7 +1269,7 @@ public static partial class Extra33
             {
                 var t = Nearest(p, 1.5f, o => !IsImp(o));
                 if (t == null) { H(p, T(ru, "Рядом никого нет (до 1,5 м).", "Nobody within 1.5 m.")); return false; }
-                Roles30.FreezePlayer(t, 6f);
+                ClassicRoles.FreezePlayer(t, 6f);
                 H(p, T(ru, $"{Nm(t)} споткнулся.", $"{Nm(t)} tripped."));
                 return true;
             });
@@ -1356,7 +1356,7 @@ public static partial class Extra33
             {
                 var t = Nearest(p, 3f, o => !timers.Any(x => x.Kind == "duel" && x.Target == o.PlayerId));
                 if (t == null) { H(p, T(ru, "Рядом никого нет (до 3 м).", "Nobody within 3 m.")); return false; }
-                Roles30.FreezePlayer(p, G("DuelWait")); Roles30.FreezePlayer(t, G("DuelWait"));
+                ClassicRoles.FreezePlayer(p, G("DuelWait")); ClassicRoles.FreezePlayer(t, G("DuelWait"));
                 timers.Add(new Timed { Kind = "duel", Owner = p.PlayerId, Target = t.PlayerId, At = Time.time + G("DuelWait") + 0.2f });
                 H(p, T(ru, $"Дуэль с {Nm(t)}: {G("DuelWait")} с.", $"Duel with {Nm(t)}: {G("DuelWait")} s."));
                 return true;
@@ -1455,7 +1455,7 @@ public static partial class Extra33
         }
         bool ok = false;
         try { ok = s.Fn(p, ru); }
-        catch (Exception e) { Plugin.Logger.LogWarning($"Extra33.{id}: {e.Message}"); }
+        catch (Exception e) { Plugin.Logger.LogWarning($"ExtraRoles.{id}: {e.Message}"); }
         if (ok)
         {
             last[Key(id, p.PlayerId)] = Time.time;
@@ -1512,7 +1512,7 @@ public static partial class Extra33
                 H(killer, T(Translator.IsRu(killer), "Пиявка: после убийства у тебя щит.", "Leech: you have a shield after the kill."));
             }
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("Extra33.OnKill: " + e.Message); }
+        catch (Exception e) { Plugin.Logger.LogWarning("ExtraRoles.OnKill: " + e.Message); }
     }
 
     public static void OnMeeting()
@@ -1575,13 +1575,13 @@ public static partial class Extra33
             flowers.Clear();
             gLast.Clear(); artMarks.Clear();
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("Extra33.OnMeeting: " + e.Message); }
+        catch (Exception e) { Plugin.Logger.LogWarning("ExtraRoles.OnMeeting: " + e.Message); }
     }
 
     public static void FastTick()
     {
         try { if (Utils.AmHost && MeetingHud.Instance == null) HorseTick(Time.time); }
-        catch (Exception e) { Plugin.Logger.LogWarning("Extra33.FastTick: " + e.Message); }
+        catch (Exception e) { Plugin.Logger.LogWarning("ExtraRoles.FastTick: " + e.Message); }
     }
 
     public static void Tick()
@@ -1605,7 +1605,7 @@ public static partial class Extra33
                 else if (t.Kind == "daze")
                 {
                     var dazed = Utils.GetPlayer(t.Target);
-                    if (Alive(dazed)) Roles30.FreezePlayer(dazed, G("DazeSecs"));
+                    if (Alive(dazed)) ClassicRoles.FreezePlayer(dazed, G("DazeSecs"));
                 }
                 else if (t.Kind.StartsWith("fire:"))
                 {
@@ -1689,7 +1689,7 @@ public static partial class Extra33
                 var ap = a.GetTruePosition();
                 var v = Others(a).FirstOrDefault(o => !IsImp(o) && Vector2.Distance(ap, o.GetTruePosition()) <= 2.2f);
                 if (v == null) continue;
-                Roles30.FreezePlayer(v, 4f);
+                ClassicRoles.FreezePlayer(v, 4f);
                 ambush.Remove(kv.Key);
                 H(a, T(Translator.IsRu(a), $"Засада сработала: {Nm(v)} замер.", $"The ambush worked: {Nm(v)} froze."));
             }
@@ -1792,7 +1792,7 @@ public static partial class Extra33
                 var victim = Others(so).FirstOrDefault(o => Vector2.Distance(o.GetTruePosition(), sn.pos) <= 1.2f);
                 if (victim == null) continue;
                 snares.Remove(sn);
-                Roles30.FreezePlayer(victim, 5f);
+                ClassicRoles.FreezePlayer(victim, 5f);
                 H(so, T(Translator.IsRu(so), $"Силок сработал: {Nm(victim)}, {Utils.RoomName(sn.pos, true)}.", $"Snare triggered: {Nm(victim)}, {Utils.RoomName(sn.pos, false)}."));
             }
 
@@ -1807,14 +1807,14 @@ public static partial class Extra33
                 if (Alive(hp)) H(hp, T(Translator.IsRu(hp), "Ты вышел из укрытия.", "You left your hiding place."));
             }
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("Extra33.Tick: " + e.Message); }
+        catch (Exception e) { Plugin.Logger.LogWarning("ExtraRoles.Tick: " + e.Message); }
     }
 
     // ---------------- роли призраков ----------------
     class GSpec
     {
         public string Id, Ru, En, Color, Team, Cmd, DescRu, DescEn;
-        public BoolOpt On; public IntOpt Uses, Cd;
+        public BoolOpt On; public IntOpt Uses, Cd, Chance;
     }
     static readonly List<GSpec> GSpecs = new();
     static readonly Dictionary<byte, string> ghostPick = new();
@@ -1830,6 +1830,10 @@ public static partial class Extra33
         g.On.NameRu = ru + " (роль призраков)"; g.On.NameEn = en + " (ghost role)";
         g.On.GroupRu = "Призраки"; g.On.GroupEn = "Ghosts";
         g.On.ShortRu = "Включён"; g.On.ShortEn = "Enabled";
+        g.Chance = new IntOpt("Ghost" + id + "Chance", OptTab.Ghost, 100, 0, 100, 5, c);
+        g.Chance.NameRu = ru + ": шанс (%)"; g.Chance.NameEn = en + ": chance (%)";
+        g.Chance.GroupRu = "Призраки"; g.Chance.GroupEn = "Ghosts";
+        g.Chance.ShortRu = "Шанс (%)"; g.Chance.ShortEn = "Chance (%)";
         g.Uses = new IntOpt("Ghost" + id + "Uses", OptTab.Ghost, uses, 1, 10, 1, c);
         g.Uses.NameRu = ru + ": использований за игру"; g.Uses.NameEn = en + ": uses per game";
         g.Uses.GroupRu = "Призраки"; g.Uses.GroupEn = "Ghosts";
@@ -1864,10 +1868,15 @@ public static partial class Extra33
         GS(c, "Wisp", "Огонёк", "Wisp", "#FFF176", "other", "wisp", 3, 20,
             "Нейтральный призрак. /wisp ID - увести живого игрока огоньком к случайной двери. Без ID покажет список.",
             "Neutral ghost. /wisp ID - lead a living player with a light to a random door. Without an ID it shows the list.");
+        GS(c, "Screamer", "Кричащий ангел", "Screaming Angel", "#B39DDB", "crew", "curse", 3, 30,
+            "Призрак-мирный. /curse ID - наложить проклятие на живого игрока, предателя или мирного: на 5 секунд он теряет зрение и ничего не видит. Хоста проклясть нельзя. Без ID покажет список.",
+            "Crewmate ghost. /curse ID - put a curse on a living player, an impostor or a crewmate: for 5 seconds he loses his sight and sees nothing. The host cannot be cursed. Without an ID it shows the list.");
     }
 
     public static (string ru, string en, string color, BoolOpt on, Opt[] extras)[] GhostRoles()
-        => GSpecs.Select(g => (g.Ru, g.En, g.Color, g.On, g.Cd != null ? new Opt[] { g.Uses, g.Cd } : new Opt[] { g.Uses })).ToArray();
+        => GSpecs.Select(g => (g.Ru, g.En, g.Color, g.On, g.Cd != null ? new Opt[] { g.Chance, g.Uses, g.Cd } : new Opt[] { g.Chance, g.Uses })).ToArray();
+
+    public static IEnumerable<(string id, string cmd)> GhostCommands() => GSpecs.Select(g => (g.Id, g.Cmd));
 
     public static string GhostOf(PlayerControl p) => p != null && ghostPick.TryGetValue(p.PlayerId, out var k) && k != "default" ? k : null;
 
@@ -1878,9 +1887,9 @@ public static partial class Extra33
     {
         if (!ghostPick.TryGetValue(p.PlayerId, out var pick))
         {
-            var pool = GSpecs.Where(g => g.Team == team && g.On.Value).Select(g => g.Id).ToList();
-            if (pool.Count == 0) pool.Add("default");
-            pick = pool[rng.Next(pool.Count)];
+            pick = "default";
+            foreach (var cand in GSpecs.Where(g => g.Team == team && g.On.Value && g.Chance.Value > 0).OrderBy(g => rng.Next()))
+                if (rng.Next(100) < cand.Chance.Value) { pick = cand.Id; break; }
             ghostPick[p.PlayerId] = pick;
             if (pick != "default")
             {
@@ -1888,7 +1897,7 @@ public static partial class Extra33
                 bool ru = Translator.IsRu(p);
                 Plugin.Logger.LogInfo($"Ghost role: {Nm(p)} -> {g.Id}");
                 Utils.SendSecret(p, T(ru, $"Ты {g.Ru} (роль призраков). ", $"You are the {g.En} (ghost role). ") + (ru ? g.DescRu : g.DescEn) + T(ru, $" Использований: {g.Uses.Value}.", $" Uses: {g.Uses.Value}."));
-                if (Buttons.On) { try { RoleLogic.SetVanillaRole(p, AmongUs.GameOptions.RoleTypes.GuardianAngel); } catch { } Utils.SendSecret(p, Buttons.HowTo(p)); }
+                if (Buttons.On && !p.AmOwner) { try { RoleLogic.SetVanillaRole(p, AmongUs.GameOptions.RoleTypes.GuardianAngel); } catch { } Utils.SendSecret(p, Buttons.HowTo(p)); }
             }
             return pick != "default";
         }
@@ -1982,6 +1991,7 @@ public static partial class Extra33
             return true;
         }
         Func<PlayerControl, bool> okT = g.Id == "Guardian" ? o => Alive(o) && !IsImp(o) && !RoleLogic.ShieldArmed.Contains(o.PlayerId)
+                                      : g.Id == "Screamer" ? o => Alive(o) && !o.AmOwner
                                       : g.Id == "Wisp" ? o => Alive(o)
                                       : o => Alive(o) && !IsImp(o);
         var list = PlayerControl.AllPlayerControls.ToArray().Where(okT).ToList();
@@ -2004,6 +2014,11 @@ public static partial class Extra33
             case "Phantom":
                 RoleLogic.FlashPlayer(t1, 3f);
                 done = T(ru, $"{Nm(t1)} напуган.", $"{Nm(t1)} is scared.");
+                break;
+            case "Screamer":
+                RoleLogic.FlashPlayer(t1, 5f);
+                Utils.SendSecret(t1, Translator.IsRu(t1) ? "Кричащий ангел наложил на тебя проклятие: 5 секунд ты ничего не видишь!" : "A Screaming Angel cursed you: you cannot see anything for 5 seconds!");
+                done = T(ru, $"{Nm(t1)} проклят на 5 секунд.", $"{Nm(t1)} is cursed for 5 seconds.");
                 break;
             case "Trickster":
                 {

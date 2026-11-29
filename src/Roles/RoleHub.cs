@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace AshesOfDisaster;
 
-public static class NR
+public static class RoleHub
 {
     static readonly System.Random rng = new();
     static readonly Dictionary<string, float> lastUse = new();
@@ -29,7 +29,7 @@ public static class NR
         return l;
     }
 
-    public static void Reset() { lastUse.Clear(); lastCd.Clear(); uses.Clear(); anchors.Clear(); ShieldGiver.Clear(); foreDone.Clear(); Roles30.Reset(); Roles75.Reset(); LobbyGames.Reset(); Extras.Reset(); Ghosts.Reset(); Extra33.Reset(); Freeman.Reset(); God.Reset(); lastRoom.Clear(); bodies.Clear(); reflectTried.Clear(); defectorDone = false; }
+    public static void Reset() { lastUse.Clear(); lastCd.Clear(); uses.Clear(); anchors.Clear(); ShieldGiver.Clear(); foreDone.Clear(); ClassicRoles.Reset(); ExpansionRoles.Reset(); LobbyGames.Reset(); Extras.Reset(); Ghosts.Reset(); ExtraRoles.Reset(); Freeman.Reset(); God.Reset(); lastRoom.Clear(); bodies.Clear(); reflectTried.Clear(); defectorDone = false; }
 
     static bool Alive(PlayerControl p) => p != null && p.Data != null && !p.Data.IsDead && !p.Data.Disconnected;
     static bool IsImp(PlayerControl p) => !RoleLogic.Demoted.Contains(p.PlayerId) && (RoleLogic.IsImpRole(p.Data.RoleType) || RoleLogic.ForcedImp.Contains(p.PlayerId));
@@ -93,13 +93,25 @@ public static class NR
             case "Defector": return ru ? $"{n}: на первом собрании ты получишь имя одного из предателей (с вероятностью {Opts.DefectorWrong.Value}% оно ложное)." : $"{n}: at the first meeting you get a name of an impostor ({Opts.DefectorWrong.Value}% chance it's false).";
             case "Reflector": return ru ? $"{n}: первое нападение на тебя с шансом {Opts.ReflectChance.Value}% отражается - убийца гибнет сам." : $"{n}: the first attack on you has a {Opts.ReflectChance.Value}% chance to be reflected - the killer dies.";
         }
-        return Extra33.Status(p, r) ?? Roles30.Status(p, r) ?? Roles75.Status(p, r);
+        return ExtraRoles.Status(p, r) ?? ClassicRoles.Status(p, r) ?? ExpansionRoles.Status(p, r) ?? FromDescription(p, r);
+    }
+
+    // Для ролей без своего статуса: первое предложение из описания роли.
+    static string FromDescription(PlayerControl p, RoleDef r)
+    {
+        bool ru = Translator.IsRu(p);
+        string text = ru ? r.DescRu : r.DescEn;
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"\s*\[[^\]]*\]\s*$", "").Trim();
+        int dot = text.IndexOf(". ");
+        if (dot > 0) text = text.Substring(0, dot + 1);
+        return $"{r.Colored(ru)}: {text}";
     }
 
     public static bool Pet(PlayerControl p, RoleDef role)
     {
         bool ru = Translator.IsRu(p);
-        if (Extra33.Handles(role.Id)) return Extra33.Use(p, role.Id);
+        if (ExtraRoles.Handles(role.Id)) return ExtraRoles.Use(p, role.Id);
         switch (role.Id)
         {
             case "Plumber": return Plumber.Use(p);
@@ -172,7 +184,7 @@ public static class NR
                     return true;
                 }
         }
-        return Roles30.Pet(p, role) || Roles75.Pet(p, role);
+        return ClassicRoles.Pet(p, role) || ExpansionRoles.Pet(p, role);
     }
 
     public static string RoomKey(Vector2 pos)
@@ -206,7 +218,7 @@ public static class NR
     {
         try
         {
-            Roles30.OnKill(killer, target); Roles75.OnKill(killer, target); Extra33.OnKill(killer, target);
+            ClassicRoles.OnKill(killer, target); ExpansionRoles.OnKill(killer, target); ExtraRoles.OnKill(killer, target);
             var vpos = target.GetTruePosition();
             bodies.Add((target.PlayerId, vpos));
             if (!inTwin && killer != null && killer.PlayerId != target.PlayerId && RoleLogic.Has(killer, "Twin")
@@ -239,7 +251,7 @@ public static class NR
                 }
             }
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("NR.OnKill: " + e.Message); }
+        catch (Exception e) { Plugin.Logger.LogWarning("RoleHub.OnKill: " + e.Message); }
     }
 
     public static bool TryReflect(PlayerControl attacker, PlayerControl target)
@@ -255,14 +267,14 @@ public static class NR
             RoleLogic.Kill(attacker, attacker, true);
             return true;
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("NR.TryReflect: " + e.Message); return false; }
+        catch (Exception e) { Plugin.Logger.LogWarning("RoleHub.TryReflect: " + e.Message); return false; }
     }
 
     public static void OnMeeting()
     {
         try
         {
-            Shroomer.Restore(); Smoker.OnMeeting(); Roles30.OnMeeting(); Roles75.OnMeeting(); Ghosts.OnMeeting(); Extra33.OnMeeting(); Freeman.OnMeeting(); God.OnMeeting();
+            Shroomer.Restore(); Smoker.OnMeeting(); ClassicRoles.OnMeeting(); ExpansionRoles.OnMeeting(); Ghosts.OnMeeting(); ExtraRoles.OnMeeting(); Freeman.OnMeeting(); God.OnMeeting();
             anchors.Clear(); bodies.Clear();
             var alive = PlayerControl.AllPlayerControls.ToArray().Where(Alive).ToList();
             foreach (var kv in RoleState.Assigned.ToList())
@@ -283,13 +295,13 @@ public static class NR
                 }
             }
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("NR.OnMeeting: " + e.Message); }
+        catch (Exception e) { Plugin.Logger.LogWarning("RoleHub.OnMeeting: " + e.Message); }
     }
 
     public static void Tick()
     {
         if (!Utils.AmHost) return;
-        Shroomer.Tick(); Smoker.Tick(); Pinkman.Tick(); Roles30.Tick(); Roles75.Tick(); Fat.Tick(); LobbyGames.Tick(); NeutralWin.Tick(); Witch.Tick(); Freeman.Tick(); God.Tick(); RoomCode.Tick(); Extra33.FastTick(); Extra33.Tick(); Markers.Tick(); Ghosts.Tick(); Extras.Tick();
+        Shroomer.Tick(); Smoker.Tick(); Pinkman.Tick(); ClassicRoles.Tick(); ExpansionRoles.Tick(); Fat.Tick(); LobbyGames.Tick(); NeutralWin.Tick(); Witch.Tick(); Freeman.Tick(); God.Tick(); RoomCode.Tick(); ExtraRoles.FastTick(); ExtraRoles.Tick(); Markers.Tick(); Ghosts.Tick(); Extras.Tick();
         if (RoleState.Assigned.Count == 0 || Time.time < nextTask) return;
         nextTask = Time.time + 1f;
         if (MeetingHud.Instance != null) return;
@@ -316,6 +328,6 @@ public static class NR
                 }
             }
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("NR.Tick: " + e.Message); }
+        catch (Exception e) { Plugin.Logger.LogWarning("RoleHub.Tick: " + e.Message); }
     }
 }

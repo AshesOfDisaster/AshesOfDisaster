@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace AshesOfDisaster;
 
-public static class Roles30
+public static class ClassicRoles
 {
     static readonly System.Random rng = new();
     static readonly Dictionary<string, IntOpt> X = new();
@@ -401,7 +401,7 @@ public static class Roles30
                 return true;
             }
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("Roles30.BlockKill: " + e.Message); }
+        catch (Exception e) { Plugin.Logger.LogWarning("ClassicRoles.BlockKill: " + e.Message); }
         return false;
     }
 
@@ -432,7 +432,7 @@ public static class Roles30
             if (RoleLogic.Has(killer, "Returner") && home.TryGetValue(killer.PlayerId, out var h))
                 tpQueue.Add((killer.PlayerId, h, Time.time + 0.8f));
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("Roles30.OnKill: " + e.Message); }
+        catch (Exception e) { Plugin.Logger.LogWarning("ClassicRoles.OnKill: " + e.Message); }
     }
 
     public static void OnMeeting()
@@ -496,7 +496,7 @@ public static class Roles30
             {
                 var po = posts[i]; var owner = Utils.GetPlayer(po.owner);
                 if (!Alive(owner)) { posts.RemoveAt(i); continue; }
-                var who = players.FirstOrDefault(o => o.PlayerId != po.owner && !Roles75.Stealth(o.PlayerId) && Vector2.Distance(o.GetTruePosition(), po.pos) < 1.2f);
+                var who = players.FirstOrDefault(o => o.PlayerId != po.owner && !ExpansionRoles.Stealth(o.PlayerId) && Vector2.Distance(o.GetTruePosition(), po.pos) < 1.2f);
                 if (who == null) continue;
                 posts.RemoveAt(i);
                 Say(owner, T(Translator.IsRu(owner), $"Пост сработал: {who.Data.PlayerName} прошёл у поста ({Room(po.pos, true)}).", $"Post triggered: {who.Data.PlayerName} passed ({Room(po.pos, false)})."));
@@ -526,6 +526,6 @@ public static class Roles30
                 }
             }
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("Roles30.Tick: " + e.Message); }
+        catch (Exception e) { Plugin.Logger.LogWarning("ClassicRoles.Tick: " + e.Message); }
     }
 }

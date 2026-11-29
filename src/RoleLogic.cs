@@ -183,7 +183,8 @@ public static class RoleLogic
     public static void Reset()
     {
         RoleState.Assigned.Clear(); ForcedImp.Clear(); Demoted.Clear(); Informed.Clear(); ShieldArmed.Clear(); ShieldUsed.Clear(); Eaten.Clear();
-        Psy.Reset(); Welder.Reset(); NR.Reset(); Smoker.Reset(); Joker.Reset(); Alchemist.Reset(); MysticRoles.Reset(); Witch.Reset(); NeutralWin.Reset(); Fat.Reset(); Pinkman.Reset(); Plumber.Reset(); Shroomer.Reset(); petLast.Clear(); pendingAbility.Clear(); BuilderLast.Clear(); Clouds.Clear(); flashes.Clear(); lastPanic.Clear();
+        GameSummary.Clear();
+        Psychologist.Reset(); Welder.Reset(); RoleHub.Reset(); Smoker.Reset(); Joker.Reset(); Alchemist.Reset(); MysticRoles.Reset(); Witch.Reset(); NeutralWin.Reset(); Fat.Reset(); Pinkman.Reset(); Plumber.Reset(); Shroomer.Reset(); petLast.Clear(); pendingAbility.Clear(); BuilderLast.Clear(); Clouds.Clear(); flashes.Clear(); lastPanic.Clear();
         StartRevealAt = -1f;
         Utils.ClearDeferred();
         deathNotices.Clear(); NameInfo.ClearNotes();
@@ -287,7 +288,7 @@ public static class RoleLogic
                 RoleState.Assigned[p.PlayerId] = r;
             }
         }
-        Extra33.PlagueDoctorPass(crew);
+        ExtraRoles.PlagueDoctorPass(crew);
         foreach (var cp in toImp)
         {
             try { SetVanillaRole(cp, RoleTypes.Impostor); ForcedImp.Add(cp.PlayerId); Plugin.Logger.LogInfo($"Team swap: {cp.Data.PlayerName} -> vanilla Impostor"); }
@@ -330,12 +331,12 @@ public static class RoleLogic
         {
             case "Cloud":
                 return ru ? $"{r.Colored(true)}: питомец оставляет невидимое облако; наступивший вызовет у тебя панику. Облаков {Clouds.Count(cl0 => cl0.Owner == id)}/{Opts.CloudMax.Value}." : $"{r.Colored(false)}: your pet leaves an invisible cloud; whoever steps on it triggers a panic. Clouds {Clouds.Count(cl0 => cl0.Owner == id)}/{Opts.CloudMax.Value}.";
-            case "Psychologist": return Psy.Status(p, r);
+            case "Psychologist": return Psychologist.Status(p, r);
             case "Welder": return Welder.Status(p, r);
             case "Builder":
                 return ru ? $"{r.Colored(true)}: питомец закрывает ближайшую дверь." : $"{r.Colored(false)}: your pet closes the nearest door.";
         }
-        return NR.Status(p, r);
+        return RoleHub.Status(p, r);
     }
 
     public static readonly HashSet<byte> Demoted = new();
@@ -372,7 +373,7 @@ public static class RoleLogic
         int total = 0, done = 0;
         foreach (var t in p.Data.Tasks) { total++; if (t.Complete) done++; }
         byte id = p.PlayerId;
-        if (Extra33.Handles(r.Id)) return Extra33.Short(p, r.Id, ru);
+        if (ExtraRoles.Handles(r.Id)) return ExtraRoles.Short(p, r.Id, ru);
         switch (r.Id)
         {
             case "Cloud":
@@ -407,8 +408,8 @@ public static class RoleLogic
 
     public static string Live(RoleDef r, byte id, bool ru)
     {
-        int cd = Math.Max(NR.CdLeft(r.Id, id), Math.Max(Roles30.CdLeft(r.Id, id), Roles75.CdLeft(r.Id, id)));
-        int left = Math.Max(Roles30.UsesLeft(r.Id, id), Roles75.UsesLeft(r.Id, id));
+        int cd = Math.Max(RoleHub.CdLeft(r.Id, id), Math.Max(ClassicRoles.CdLeft(r.Id, id), ExpansionRoles.CdLeft(r.Id, id)));
+        int left = Math.Max(ClassicRoles.UsesLeft(r.Id, id), ExpansionRoles.UsesLeft(r.Id, id));
         var parts = new List<string>();
         if (left == 0) return ru ? "<color=#FF5555>использования закончились</color>" : "<color=#FF5555>no uses left</color>";
         if (cd > 0) parts.Add(ru ? $"<color=#FFB74D>перезарядка {cd} с</color>" : $"<color=#FFB74D>cooldown {cd} s</color>");
@@ -448,13 +449,13 @@ public static class RoleLogic
             if (p.AmOwner) Utils.Toast(ru ? "Питомец погладил, но у тебя нет роли мода (проверь шанс роли и /who)." : "Pet event received, but you have no mod role (check role chance and /who).");
             return;
         }
-        if (Roles75.IsMuted(p)) { Hint(p, ru ? "Твоя способность заглушена." : "Your ability is silenced."); return; }
-        if (Extra33.RansomBlock(p)) return;
+        if (ExpansionRoles.IsMuted(p)) { Hint(p, ru ? "Твоя способность заглушена." : "Your ability is silenced."); return; }
+        if (ExtraRoles.RansomBlock(p)) return;
         if (p.AmOwner) Utils.Toast((ru ? "Способность: " : "Ability: ") + role.Colored(ru));
         Plugin.Logger.LogInfo($"Pet ability: {p.Data.PlayerName} ({role.Id})");
         if (role.Id == "Builder") PlaceWall(p);
         else if (role.Id == "Welder") Welder.Use(p);
-        else if (NR.Pet(p, role)) { }
+        else if (RoleHub.Pet(p, role)) { }
         else if (role.Id == "Cloud") PlaceCloud(p);
         else if (p.AmOwner) Utils.Toast(ru ? "У этой роли нет активной способности (она работает сама)." : "This role has no active ability (it works passively).");
     }
@@ -534,6 +535,7 @@ public static class SelectRolesPatch
     {
         if (!Utils.AmHost) return;
         RoleLogic.Reset();
+        MiniGames.OnGameStart();
         RoleLogic.AssignAt = Time.time + 2f;
     }
 }
@@ -545,8 +547,8 @@ public static class CheckMurderPatch
     {
         if (!Utils.AmHost || target == null) return true;
         if (RoleState.Assigned.TryGetValue(__instance.PlayerId, out var killerRole) && RoleLogic.RealImpNeutrals.Contains(killerRole.Id)) return false;
-        if (NR.TryReflect(__instance, target)) return false;
-        if (Roles30.BlockKill(__instance, target)) return false;
+        if (RoleHub.TryReflect(__instance, target)) return false;
+        if (ClassicRoles.BlockKill(__instance, target)) return false;
         if (Smoker.InOwnSmoke(target))
         {
             RoleLogic.Kill(__instance, target, false);
@@ -556,7 +558,7 @@ public static class CheckMurderPatch
         if (RoleLogic.ShieldArmed.Remove(target.PlayerId))
         {
             RoleLogic.ShieldUsed.Add(target.PlayerId);
-            if (NR.ShieldGiver.TryGetValue(target.PlayerId, out var giverId) && Utils.GetPlayer(giverId) is PlayerControl gp)
+            if (RoleHub.ShieldGiver.TryGetValue(target.PlayerId, out var giverId) && Utils.GetPlayer(giverId) is PlayerControl gp)
                 RoleLogic.Hint(gp, Translator.IsRu(gp) ? $"Твой щит спас {target.Data.PlayerName}!" : $"Your shield saved {target.Data.PlayerName}!");
             RoleLogic.Kill(__instance, target, false);
             Fat.AfterShield(target);
@@ -575,8 +577,9 @@ public static class MurderPlayerPatch
         if (!Utils.AmHost || target == null) return;
         if ((resultFlags & MurderResultFlags.Succeeded) == 0) return;
         RoleLogic.QueueDeathNotice(target, __instance);
-        Psy.OnKill(__instance);
-        NR.OnKill(__instance, target);
+        Psychologist.OnKill(__instance);
+        RoleHub.OnKill(__instance, target);
+        GameSummary.OnKill(__instance, target);
     }
 }
 
@@ -587,7 +590,7 @@ public static class ReportDeadBodyPatch
     {
         if (!Utils.AmHost || target == null) return true;
         bool eaten = RoleLogic.Eaten.Contains(target.PlayerId);
-        Psy.OnReport(__instance);
+        Psychologist.OnReport(__instance);
         if (eaten)
         {
             RoleLogic.Hint(__instance, Translator.IsRu(__instance)
@@ -609,7 +612,7 @@ public static class MeetingStartPatch
         Utils.FlushDeferred();
         NameInfo.OnMeetingStart();
         Welder.OnMeeting();
-        NR.OnMeeting();
+        RoleHub.OnMeeting();
         Extras.OnMeeting();
         RoleLogic.Clouds.Clear();
         foreach (var kv in RoleState.Assigned.ToList())

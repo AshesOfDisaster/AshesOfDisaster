@@ -8,7 +8,7 @@ namespace AshesOfDisaster;
 // Версия 4.0.0: десять новых ролей, все работают от питомца.
 // Мирные: Магнит, Радар, Страж, Снеговик. Предатели: Крюк, Толкач, Оглушитель.
 // Мистики: Меняла, Тасовщик, Искривитель.
-public static partial class Extra33
+public static partial class ExtraRoles
 {
     static bool Free(PlayerControl o) => o != null && !o.inVent;
 
@@ -43,19 +43,19 @@ public static partial class Extra33
             "Crewmate. The pet turns the magnet on: every player within 4 m is pulled 3 m toward you (a wall stops them earlier, nobody ends up on top of you). Cooldown 30 s. Radius and force can be changed in the options. [Pet]",
             (p, ru) =>
             {
-                float mgR = G("MagnetRadius"), mgPull = G("MagnetPull");
-                var mgPos = p.GetTruePosition(); int mgCount = 0;
-                foreach (var mgT in Others(p).Where(Free))
+                float radius = G("MagnetRadius"), pull = G("MagnetPull");
+                var center = p.GetTruePosition(); int count = 0;
+                foreach (var target in Others(p).Where(Free))
                 {
-                    var mgFrom = mgT.GetTruePosition();
-                    float mgDist = Vector2.Distance(mgFrom, mgPos);
-                    if (mgDist > mgR) continue;
-                    float mgStep = Mathf.Min(mgPull, mgDist - 1f);
-                    if (mgStep < 0.5f) continue;
-                    if (Slide(mgT, Dir(mgFrom, mgPos), mgStep)) { mgCount++; H(mgT, T(Translator.IsRu(mgT), "Тебя притянул магнит!", "A magnet pulled you in!")); }
+                    var origin = target.GetTruePosition();
+                    float distance = Vector2.Distance(origin, center);
+                    if (distance > radius) continue;
+                    float step = Mathf.Min(pull, distance - 1f);
+                    if (step < 0.5f) continue;
+                    if (Slide(target, Dir(origin, center), step)) { count++; H(target, T(Translator.IsRu(target), "Тебя притянул магнит!", "A magnet pulled you in!")); }
                 }
-                if (mgCount == 0) { H(p, T(ru, $"Некого притянуть (до {mgR:0.#} м).", $"Nobody to pull within {mgR:0.#} m.")); return false; }
-                H(p, T(ru, $"Притянуто игроков: {mgCount}.", $"Players pulled in: {mgCount}."));
+                if (count == 0) { H(p, T(ru, $"Некого притянуть (до {radius:0.#} м).", $"Nobody to pull within {radius:0.#} m.")); return false; }
+                H(p, T(ru, $"Притянуто игроков: {count}.", $"Players pulled in: {count}."));
                 return true;
             });
         E("Magnet", "MagnetRadius", 4, 2, 8, 1, "Радиус магнита (м)", "Magnet radius (m)");
@@ -66,11 +66,11 @@ public static partial class Extra33
             "Crewmate. The pet turns the radar on: you learn how many living players are within 6 m and which room the player closest to you is in anywhere on the map. Uses 6, cooldown 20 s. [Pet]",
             (p, ru) =>
             {
-                var rdNear = Nearest(p, 999f, o => true);
-                if (rdNear == null) { H(p, T(ru, "Радар никого не видит.", "The radar sees nobody.")); return false; }
-                int rdCount = Around(p, 6f);
-                string rdRoom = Utils.RoomName(rdNear.GetTruePosition(), ru);
-                H(p, T(ru, $"Радар: в радиусе 6 м игроков {rdCount}. Ближайший к тебе сейчас: {rdRoom}.", $"Radar: {rdCount} players within 6 m. The closest to you is in: {rdRoom}."));
+                var nearest = Nearest(p, 999f, o => true);
+                if (nearest == null) { H(p, T(ru, "Радар никого не видит.", "The radar sees nobody.")); return false; }
+                int count = Around(p, 6f);
+                string room = Utils.RoomName(nearest.GetTruePosition(), ru);
+                H(p, T(ru, $"Радар: в радиусе 6 м игроков {count}. Ближайший к тебе сейчас: {room}.", $"Radar: {count} players within 6 m. The closest to you is in: {room}."));
                 return true;
             });
 
@@ -79,13 +79,13 @@ public static partial class Extra33
             "Crewmate. The pet covers the nearest player (within 2 m, not yourself) with a shield: the shield saves from one kill. If he already has a shield nothing is spent. Uses 2, cooldown 60 s. [Pet]",
             (p, ru) =>
             {
-                var gdT = Nearest(p, 2f, o => Free(o));
-                if (gdT == null) { H(p, T(ru, "Рядом никого (до 2 м).", "Nobody within 2 m.")); return false; }
-                if (RoleLogic.ShieldArmed.Contains(gdT.PlayerId)) { H(p, T(ru, $"У {Nm(gdT)} уже есть щит.", $"{Nm(gdT)} already has a shield.")); return false; }
-                RoleLogic.ShieldArmed.Add(gdT.PlayerId);
-                RoleLogic.ShieldUsed.Remove(gdT.PlayerId);
-                Utils.SendSecret(gdT, T(Translator.IsRu(gdT), "Страж накрыл тебя щитом.", "A Guardian covered you with a shield."));
-                H(p, T(ru, $"Щит получил {Nm(gdT)}.", $"{Nm(gdT)} got a shield."));
+                var target = Nearest(p, 2f, o => Free(o));
+                if (target == null) { H(p, T(ru, "Рядом никого (до 2 м).", "Nobody within 2 m.")); return false; }
+                if (RoleLogic.ShieldArmed.Contains(target.PlayerId)) { H(p, T(ru, $"У {Nm(target)} уже есть щит.", $"{Nm(target)} already has a shield.")); return false; }
+                RoleLogic.ShieldArmed.Add(target.PlayerId);
+                RoleLogic.ShieldUsed.Remove(target.PlayerId);
+                Utils.SendSecret(target, T(Translator.IsRu(target), "Страж накрыл тебя щитом.", "A Guardian covered you with a shield."));
+                H(p, T(ru, $"Щит получил {Nm(target)}.", $"{Nm(target)} got a shield."));
                 return true;
             });
 
@@ -94,11 +94,11 @@ public static partial class Extra33
             "Crewmate. The pet freezes the nearest player (within 3 m): he stands still for a few seconds (3 by default). Good for stopping an impostor who runs away. Cooldown 40 s. [Pet]",
             (p, ru) =>
             {
-                var snT = Nearest(p, 3f, o => Free(o));
-                if (snT == null) { H(p, T(ru, "Рядом никого (до 3 м).", "Nobody within 3 m.")); return false; }
-                Roles30.FreezePlayer(snT, G("SnowmanSec"));
-                Utils.SendSecret(snT, T(Translator.IsRu(snT), "Тебя заморозил Снеговик!", "A Snowman froze you!"), 1, false);
-                H(p, T(ru, $"{Nm(snT)} заморожен на {G("SnowmanSec")} с.", $"{Nm(snT)} is frozen for {G("SnowmanSec")} s."));
+                var target = Nearest(p, 3f, o => Free(o));
+                if (target == null) { H(p, T(ru, "Рядом никого (до 3 м).", "Nobody within 3 m.")); return false; }
+                ClassicRoles.FreezePlayer(target, G("SnowmanSec"));
+                Utils.SendSecret(target, T(Translator.IsRu(target), "Тебя заморозил Снеговик!", "A Snowman froze you!"), 1, false);
+                H(p, T(ru, $"{Nm(target)} заморожен на {G("SnowmanSec")} с.", $"{Nm(target)} is frozen for {G("SnowmanSec")} s."));
                 return true;
             });
         E("Snowman", "SnowmanSec", 3, 1, 8, 1, "Длительность заморозки (сек)", "Freeze duration (sec)");
@@ -109,13 +109,13 @@ public static partial class Extra33
             "Impostor. The pet throws a hook at the nearest non-impostor (within 5 m) and drags him almost right next to you. A wall stops the pull earlier. Cooldown 35 s. [Pet]",
             (p, ru) =>
             {
-                var hkT = Nearest(p, 5f, o => Free(o) && !IsImp(o));
-                if (hkT == null) { H(p, T(ru, "Крюку не за что зацепиться (до 5 м).", "Nothing for the hook to catch (within 5 m).")); return false; }
-                var hkFrom = hkT.GetTruePosition(); var hkTo = p.GetTruePosition();
-                float hkStep = Vector2.Distance(hkFrom, hkTo) - 1f;
-                if (hkStep < 0.5f || !Slide(hkT, Dir(hkFrom, hkTo), hkStep)) { H(p, T(ru, "Игрок уже слишком близко или за стеной.", "The player is too close already or behind a wall.")); return false; }
-                H(hkT, T(Translator.IsRu(hkT), "Тебя дёрнул крюк!", "A hook yanked you!"));
-                H(p, T(ru, $"{Nm(hkT)} подтянут к тебе.", $"{Nm(hkT)} was dragged to you."));
+                var target = Nearest(p, 5f, o => Free(o) && !IsImp(o));
+                if (target == null) { H(p, T(ru, "Крюку не за что зацепиться (до 5 м).", "Nothing for the hook to catch (within 5 m).")); return false; }
+                var origin = target.GetTruePosition(); var destination = p.GetTruePosition();
+                float step = Vector2.Distance(origin, destination) - 1f;
+                if (step < 0.5f || !Slide(target, Dir(origin, destination), step)) { H(p, T(ru, "Игрок уже слишком близко или за стеной.", "The player is too close already or behind a wall.")); return false; }
+                H(target, T(Translator.IsRu(target), "Тебя дёрнул крюк!", "A hook yanked you!"));
+                H(p, T(ru, $"{Nm(target)} подтянут к тебе.", $"{Nm(target)} was dragged to you."));
                 return true;
             });
 
@@ -124,11 +124,11 @@ public static partial class Extra33
             "Impostor. The pet shoves the nearest non-impostor (within 2 m) 5 m away from you, a wall stops him earlier. Good for sending a witness away from a body. Cooldown 30 s. [Pet]",
             (p, ru) =>
             {
-                var shT = Nearest(p, 2f, o => Free(o) && !IsImp(o));
-                if (shT == null) { H(p, T(ru, "Рядом нет подходящего игрока (до 2 м).", "No suitable player within 2 m.")); return false; }
-                if (!Slide(shT, Dir(p.GetTruePosition(), shT.GetTruePosition()), 5f)) { H(p, T(ru, "Мешает стена, оттолкнуть не вышло.", "A wall is in the way, the shove failed.")); return false; }
-                H(shT, T(Translator.IsRu(shT), "Тебя кто-то толкнул!", "Somebody shoved you!"));
-                H(p, T(ru, $"{Nm(shT)} отброшен.", $"{Nm(shT)} was shoved away."));
+                var target = Nearest(p, 2f, o => Free(o) && !IsImp(o));
+                if (target == null) { H(p, T(ru, "Рядом нет подходящего игрока (до 2 м).", "No suitable player within 2 m.")); return false; }
+                if (!Slide(target, Dir(p.GetTruePosition(), target.GetTruePosition()), 5f)) { H(p, T(ru, "Мешает стена, оттолкнуть не вышло.", "A wall is in the way, the shove failed.")); return false; }
+                H(target, T(Translator.IsRu(target), "Тебя кто-то толкнул!", "Somebody shoved you!"));
+                H(p, T(ru, $"{Nm(target)} отброшен.", $"{Nm(target)} was shoved away."));
                 return true;
             });
 
@@ -137,15 +137,29 @@ public static partial class Extra33
             "Impostor. The pet stuns every non-impostor within 3 m: they freeze for 2 seconds. Use the time to walk away. Uses 3, cooldown 50 s. [Pet]",
             (p, ru) =>
             {
-                var stPos = p.GetTruePosition(); int stCount = 0;
-                foreach (var stT in Others(p).Where(o => Free(o) && !IsImp(o) && Vector2.Distance(o.GetTruePosition(), stPos) <= 3f))
+                var center = p.GetTruePosition(); int count = 0;
+                foreach (var target in Others(p).Where(o => Free(o) && !IsImp(o) && Vector2.Distance(o.GetTruePosition(), center) <= 3f))
                 {
-                    Roles30.FreezePlayer(stT, 2f);
-                    Utils.SendSecret(stT, T(Translator.IsRu(stT), "Тебя оглушили!", "You were stunned!"), 1, false);
-                    stCount++;
+                    ClassicRoles.FreezePlayer(target, 2f);
+                    Utils.SendSecret(target, T(Translator.IsRu(target), "Тебя оглушили!", "You were stunned!"), 1, false);
+                    count++;
                 }
-                if (stCount == 0) { H(p, T(ru, "Рядом никого (до 3 м).", "Nobody within 3 m.")); return false; }
-                H(p, T(ru, $"Оглушено игроков: {stCount}.", $"Players stunned: {stCount}."));
+                if (count == 0) { H(p, T(ru, "Рядом никого (до 3 м).", "Nobody within 3 m.")); return false; }
+                H(p, T(ru, $"Оглушено игроков: {count}.", $"Players stunned: {count}."));
+                return true;
+            });
+
+        S("Key", "Ключ", "Key", "#90A4AE", I, 45, 3, "питомец: убить ближайшего и выбросить тело в космос", "pet: kill the nearest player and eject the body into space",
+            "Предатель. Питомец убивает ближайшего не-предателя (до 2 м), кто бы он ни был, а тело выбрасывает в космос: о нём нельзя доложить, собрание из-за него не начать. Если на жертве был щит, он сгорает, и убийства не происходит. Использований 3, перезарядка 45 с. [Питомец]",
+            "Impostor. The pet kills the nearest non-impostor (within 2 m), whoever he is, and ejects the body into space: it cannot be reported, so no meeting can be called over it. If the victim had a shield it is spent and nobody dies. Uses 3, cooldown 45 s. [Pet]",
+            (p, ru) =>
+            {
+                var target = Nearest(p, 2f, o => Free(o) && !IsImp(o));
+                if (target == null) { H(p, T(ru, "Рядом нет цели (до 2 м).", "No target within 2 m.")); return false; }
+                if (!Strike(p, target)) return false;
+                if (Alive(target)) return true;
+                RoleLogic.Eaten.Add(target.PlayerId);
+                H(p, T(ru, $"Тело {Nm(target)} выброшено в космос.", $"{Nm(target)}'s body was ejected into space."));
                 return true;
             });
 
@@ -155,12 +169,12 @@ public static partial class Extra33
             "Mystic. The pet swaps you with the nearest player (within 3 m): you land where he stood and he lands where you stood. Can save you from a killer or put you suddenly next to a target. Uses 4, cooldown 45 s. [Pet]",
             (p, ru) =>
             {
-                var exT = Nearest(p, 3f, o => Free(o));
-                if (exT == null) { H(p, T(ru, "Рядом никого (до 3 м).", "Nobody within 3 m.")); return false; }
-                var exMine = p.GetTruePosition(); var exHis = exT.GetTruePosition();
-                Commands.Tp(p, exHis); Commands.Tp(exT, exMine);
-                H(exT, T(Translator.IsRu(exT), "Тебя поменяли местами с кем-то!", "You were swapped with somebody!"));
-                H(p, T(ru, $"Ты поменялся местами с {Nm(exT)}.", $"You swapped places with {Nm(exT)}."));
+                var target = Nearest(p, 3f, o => Free(o));
+                if (target == null) { H(p, T(ru, "Рядом никого (до 3 м).", "Nobody within 3 m.")); return false; }
+                var mine = p.GetTruePosition(); var his = target.GetTruePosition();
+                Commands.Tp(p, his); Commands.Tp(target, mine);
+                H(target, T(Translator.IsRu(target), "Тебя поменяли местами с кем-то!", "You were swapped with somebody!"));
+                H(p, T(ru, $"Ты поменялся местами с {Nm(target)}.", $"You swapped places with {Nm(target)}."));
                 return true;
             });
 
@@ -169,14 +183,14 @@ public static partial class Extra33
             "Mystic. The pet swaps the two players closest to you (both within 6 m). They are told about it. Uses 3, cooldown 60 s. [Pet]",
             (p, ru) =>
             {
-                var shPos = p.GetTruePosition();
-                var shTwo = Others(p).Where(o => Free(o) && Vector2.Distance(o.GetTruePosition(), shPos) <= 6f)
-                                     .OrderBy(o => Vector2.Distance(o.GetTruePosition(), shPos)).Take(2).ToList();
-                if (shTwo.Count < 2) { H(p, T(ru, "Нужно двое игроков не дальше 6 м.", "You need two players within 6 m.")); return false; }
-                var shA = shTwo[0].GetTruePosition(); var shB = shTwo[1].GetTruePosition();
-                Commands.Tp(shTwo[0], shB); Commands.Tp(shTwo[1], shA);
-                foreach (var shT in shTwo) H(shT, T(Translator.IsRu(shT), "Тебя поменяли местами с кем-то!", "You were swapped with somebody!"));
-                H(p, T(ru, $"Поменялись местами: {Nm(shTwo[0])} и {Nm(shTwo[1])}.", $"Swapped places: {Nm(shTwo[0])} and {Nm(shTwo[1])}."));
+                var center = p.GetTruePosition();
+                var pair = Others(p).Where(o => Free(o) && Vector2.Distance(o.GetTruePosition(), center) <= 6f)
+                                     .OrderBy(o => Vector2.Distance(o.GetTruePosition(), center)).Take(2).ToList();
+                if (pair.Count < 2) { H(p, T(ru, "Нужно двое игроков не дальше 6 м.", "You need two players within 6 m.")); return false; }
+                var first = pair[0].GetTruePosition(); var second = pair[1].GetTruePosition();
+                Commands.Tp(pair[0], second); Commands.Tp(pair[1], first);
+                foreach (var member in pair) H(member, T(Translator.IsRu(member), "Тебя поменяли местами с кем-то!", "You were swapped with somebody!"));
+                H(p, T(ru, $"Поменялись местами: {Nm(pair[0])} и {Nm(pair[1])}.", $"Swapped places: {Nm(pair[0])} and {Nm(pair[1])}."));
                 return true;
             });
 
@@ -185,16 +199,16 @@ public static partial class Extra33
             "Mystic. The pet bends space: you and the nearest player (within 3 m) end up at two different random doors on the map. If nobody is near, only you are teleported. Uses 3, cooldown 70 s. [Pet]",
             (p, ru) =>
             {
-                if (!RandomDoor(out var wpMine)) { H(p, T(ru, "На этой карте нет дверей.", "This map has no doors.")); return false; }
-                var wpT = Nearest(p, 3f, o => Free(o));
-                Vector2 wpHis = default;
-                bool wpBoth = wpT != null && RandomDoor(out wpHis);
-                Commands.Tp(p, wpMine);
-                if (wpBoth)
+                if (!RandomDoor(out var yourDoor)) { H(p, T(ru, "На этой карте нет дверей.", "This map has no doors.")); return false; }
+                var target = Nearest(p, 3f, o => Free(o));
+                Vector2 theirDoor = default;
+                bool bothMoved = target != null && RandomDoor(out theirDoor);
+                Commands.Tp(p, yourDoor);
+                if (bothMoved)
                 {
-                    Commands.Tp(wpT, wpHis);
-                    H(wpT, T(Translator.IsRu(wpT), "Пространство исказилось, тебя унесло!", "Space bent and carried you away!"));
-                    H(p, T(ru, $"Ты и {Nm(wpT)} разбросаны по дверям.", $"You and {Nm(wpT)} were scattered to doors."));
+                    Commands.Tp(target, theirDoor);
+                    H(target, T(Translator.IsRu(target), "Пространство исказилось, тебя унесло!", "Space bent and carried you away!"));
+                    H(p, T(ru, $"Ты и {Nm(target)} разбросаны по дверям.", $"You and {Nm(target)} were scattered to doors."));
                 }
                 else H(p, T(ru, "Тебя перенесло к случайной двери.", "You were moved to a random door."));
                 return true;

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace AshesOfDisaster;
 
-public static partial class Roles75
+public static partial class ExpansionRoles
 {
     class Cam { public Vector2 Pos; public HashSet<byte> Seen = new(); }
     static readonly Dictionary<byte, List<Cam>> cams = new();
@@ -180,7 +180,7 @@ public static partial class Roles75
                 {
                     if (NoUses("sapper", p, G("SapperUses"), ru) || Wait("Sapper", p, G("SapperCd"), ru)) return true;
                     Stamp("Sapper", p);
-                    int n = Roles30.Defuse(pos, 3f);
+                    int n = ClassicRoles.Defuse(pos, 3f);
                     if (n > 0) Use("sapper", id);
                     Say(p, n > 0 ? T(ru, $"Обезврежено: {n}.", $"Defused: {n}.") : T(ru, "Рядом ничего не найдено.", "Nothing found nearby."));
                     return true;
@@ -203,7 +203,7 @@ public static partial class Roles75
                     var t = Nearest(p, 3f, o => !IsImp(o));
                     if (t == null) { Say(p, T(ru, "Рядом нет члена экипажа.", "No crewmate nearby.")); return true; }
                     Stamp("Coach", p); Use("coach", id);
-                    ResetCooldowns(t.PlayerId); Roles30.ResetCooldowns(t.PlayerId); NR.ResetCooldowns(t.PlayerId); Plumber.ResetCooldowns(t.PlayerId); Pinkman.ResetCooldowns(t.PlayerId);
+                    ResetCooldowns(t.PlayerId); ClassicRoles.ResetCooldowns(t.PlayerId); RoleHub.ResetCooldowns(t.PlayerId); Plumber.ResetCooldowns(t.PlayerId); Pinkman.ResetCooldowns(t.PlayerId);
                     Say(p, T(ru, $"Ты потренировал {t.Data.PlayerName}: перезарядки сброшены.", $"You trained {t.Data.PlayerName}: cooldowns reset."));
                     Say(t, T(Translator.IsRu(t), "Тренер сбросил тебе перезарядки!", "The Coach reset your cooldowns!"));
                     return true;
@@ -337,7 +337,7 @@ public static partial class Roles75
                     foreach (var o in Players())
                     {
                         if (o.PlayerId == id || Vector2.Distance(o.GetTruePosition(), pos) > G("StopRadius")) continue;
-                        Roles30.FreezePlayer(o, G("StopSecs")); n++;
+                        ClassicRoles.FreezePlayer(o, G("StopSecs")); n++;
                     }
                     Say(p, T(ru, $"Время остановлено: замерло {n}.", $"Time stopped: {n} frozen."));
                     return true;
@@ -490,7 +490,7 @@ public static partial class Roles75
                 Stamp("Fugitive", killer); tpQueue.Add((killer.PlayerId, fdest, now + 1f));
             }
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("Roles75.OnKill: " + e.Message); }
+        catch (Exception e) { Plugin.Logger.LogWarning("ExpansionRoles.OnKill: " + e.Message); }
     }
 
     public static void OnMeeting()
@@ -559,7 +559,7 @@ public static partial class Roles75
                 }
             }
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("Roles75.OnMeeting: " + e.Message); }
+        catch (Exception e) { Plugin.Logger.LogWarning("ExpansionRoles.OnMeeting: " + e.Message); }
         cams.Clear(); beacon.Clear(); portalA.Clear(); portalB.Clear(); photos.Clear(); nearTime.Clear();
         bombs.Clear(); meteors.Clear(); prophecies.Clear(); boomerangs.Clear(); tpQueue.Clear(); bodies.Clear(); hush.Clear();
     }
@@ -671,6 +671,6 @@ public static partial class Roles75
                 }
             }
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("Roles75.Tick: " + e.Message); }
+        catch (Exception e) { Plugin.Logger.LogWarning("ExpansionRoles.Tick: " + e.Message); }
     }
 }

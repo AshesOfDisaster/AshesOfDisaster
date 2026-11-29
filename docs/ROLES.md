@@ -495,6 +495,10 @@ Total / Всего: **190**. Descriptions are shown in game with `/r <role>`.
 - RU: Предатель. Питомец оглушает всех не-предателей в радиусе 3 м: они замирают на 2 секунды. Времени хватит, чтобы уйти. Использований 3, перезарядка 50 с. [Питомец]
 - EN: Impostor. The pet stuns every non-impostor within 3 m: they freeze for 2 seconds. Use the time to walk away. Uses 3, cooldown 50 s. [Pet]
 
+### Key / Ключ
+- RU: Предатель. Питомец убивает ближайшего не-предателя (до 2 м), кто бы он ни был, а тело выбрасывает в космос: о нём нельзя доложить, собрание из-за него не начать. Если на жертве был щит, он сгорает, и убийства не происходит. Использований 3, перезарядка 45 с. [Питомец]
+- EN: Impostor. The pet kills the nearest non-impostor (within 2 m), whoever he is, and ejects the body into space: it cannot be reported, so no meeting can be called over it. If the victim had a shield it is spent and nobody dies. Uses 3, cooldown 45 s. [Pet]
+
 ## Neutrals / Нейтралы
 
 ### Smoker / Курильщик
@@ -786,3 +790,4 @@ Total / Всего: **190**. Descriptions are shown in game with `/r <role>`.
 - Phantom / Фантом: /scare ID - flash a living non-impostor / напугать живого не-предателя
 - Ghost Trickster / Шутник-призрак: /swap ID ID - swap two living players / поменять двух живых
 - Wisp / Огонёк: /wisp ID - lead a player to a random door / увести игрока к двери
+- Screaming Angel / Кричащий ангел: /curse ID - a living player (not the host) sees nothing for 5 s / живой игрок (кроме хоста) ничего не видит 5 с

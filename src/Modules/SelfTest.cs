@@ -25,11 +25,12 @@ public static class SelfTest
 
     public static void Append(string line)
     {
+        if (line != null && line.StartsWith("PROBLEM")) runProblems++;
         try { lock (gate) File.AppendAllText(Path_(), DateTime.Now.ToString("HH:mm:ss") + " " + line + Environment.NewLine); }
         catch { }
     }
 
-    static int problems;
+    static int problems, runProblems;
     static void Bad(string s) { problems++; Append("PROBLEM: " + s); }
     static void Ok(string s) => Append("ok: " + s);
 
@@ -109,11 +110,42 @@ public static class SelfTest
                 if (r == null) Bad("RealImpNeutrals has unknown role " + id);
                 else if (r.Tab != OptTab.Neutral) Bad($"RealImpNeutrals role {id} is not in the Neutral group");
             }
+            CheckMenusAndModes();
             Append(problems == 0 ? "STATIC CHECK: no problems" : "STATIC CHECK: problems found: " + problems);
         }
         catch (Exception e) { Append("SelfTest.RunStatic crashed: " + e); }
     }
 
+
+    // Ноутбук, призраки, роли с питомцем и мини-игры. Ничего не запускает, только сверяет данные.
+    static void CheckMenusAndModes()
+    {
+        try
+        {
+            ModMenu.SelfCheck(Bad, Ok);
+
+            var hex = new Regex("^#[0-9A-Fa-f]{6}$");
+            foreach (var g in Ghosts.Roles)
+            {
+                if (string.IsNullOrWhiteSpace(g.ru) || string.IsNullOrWhiteSpace(g.en)) Bad("ghost role with an empty name");
+                if (!hex.IsMatch(g.color ?? "")) Bad($"ghost role {g.en}: bad color {g.color}");
+                if (g.on == null) Bad($"ghost role {g.en}: no enable toggle");
+                if (g.extras == null || g.extras.Any(x => x == null)) Bad($"ghost role {g.en}: an empty option in its list (the laptop page would crash)");
+            }
+            var cmds = ExtraRoles.GhostCommands().Select(x => x.cmd).Concat(new[] { "boo", "haunt", "hk", "task", "solve" });
+            foreach (var d in cmds.GroupBy(x => x).Where(x => x.Count() > 1)) Bad("ghost command used twice: /" + d.Key);
+            Append("ghost roles registered: " + Ghosts.Roles.Length);
+
+            var ids = new HashSet<string>(Opts.Roles.Select(r => r.Id));
+            foreach (var id in Buttons.PetRoles) if (!ids.Contains(id)) Bad("pet role list has an unknown role: " + id);
+
+            if (MiniGames.Fog == null) Bad("mini-game Fog: the option is not defined");
+            else if (MiniGames.Fog.Tab != OptTab.Mini) Bad("mini-game Fog: the option is not on the Mini-games tab");
+            if (!Commands.All.Any(c => c.Name == "games")) Bad("command /games is missing, lobby mini-games are not in the help");
+            Append("mini-games options: " + Opt.All.Count(o => o.Tab == OptTab.Mini));
+        }
+        catch (Exception e) { Bad("CheckMenusAndModes crashed: " + e.GetBaseException().Message); }
+    }
 
     public static string Context;
     public static int Hits;
@@ -142,7 +174,7 @@ public static class SelfTest
 
     public static void Start()
     {
-        steps.Clear(); done = false; running = true; stepCount = 0; Hits = 0;
+        steps.Clear(); done = false; running = true; stepCount = 0; Hits = 0; runProblems = 0;
         Append("==== AUTO TEST START (practice mode) ====");
         var host = PlayerControl.LocalPlayer;
         if (host == null) { running = false; return; }
@@ -154,17 +186,17 @@ public static class SelfTest
                 Context = r.Id; capture = true;
                 int before = Hits;
                 Append($"-- role {r.Id} ({r.Ru}/{r.En}) group={r.Tab}");
-                NR.Reset();
+                RoleHub.Reset();
                 RoleState.Assigned[host.PlayerId] = r;
             }));
             steps.Enqueue(("ability1", () => { Append("  ability use 1"); RoleLogic.UseAbility(host, "autotest"); }));
             steps.Enqueue(("ability2", () => { Append("  ability use 2 (cooldown path)"); RoleLogic.UseAbility(host, "autotest"); }));
             steps.Enqueue(("vent", () =>
             {
-                if (r.Id == "Freeman" || r.Id == "God" || Extra33.Handles(r.Id))
+                if (r.Id == "Freeman" || r.Id == "God" || ExtraRoles.Handles(r.Id))
                 {
                     Append("  vent entry");
-                    try { Extra33.OnVent(host, 0); } catch (Exception e) { Append("PROBLEM: Extra33.OnVent: " + e.GetBaseException().Message); }
+                    try { ExtraRoles.OnVent(host, 0); } catch (Exception e) { Append("PROBLEM: ExtraRoles.OnVent: " + e.GetBaseException().Message); }
                     try { Freeman.OnVent(host, 0); } catch (Exception e) { Append("PROBLEM: Freeman.OnVent: " + e.GetBaseException().Message); }
                     try { God.OnVent(host, 0); } catch (Exception e) { Append("PROBLEM: God.OnVent: " + e.GetBaseException().Message); }
                 }
@@ -179,19 +211,33 @@ public static class SelfTest
                 foreach (var ru in new[] { true, false })
                 {
                     var st = RoleLogic.NameStatus(host, r, ru);
-                    var s2 = NR.Status(host, r);
+                    var s2 = RoleHub.Status(host, r);
                     Append($"  status {(ru ? "ru" : "en")}: {Regex.Replace(st ?? "<null>", "<[^>]+>", "")}");
-                    if (string.IsNullOrEmpty(s2)) Append("PROBLEM: NR.Status is empty for " + r.Id);
+                    if (string.IsNullOrEmpty(s2)) Append("PROBLEM: RoleHub.Status is empty for " + r.Id);
                 }
             }));
             steps.Enqueue(("kill hook", () =>
             {
                 var o = Other(host);
-                if (o != null) NR.OnKill(host, o);
+                if (o != null) RoleHub.OnKill(host, o);
             }));
-            steps.Enqueue(("meeting hook", () => NR.OnMeeting()));
+            steps.Enqueue(("meeting hook", () => RoleHub.OnMeeting()));
             steps.Enqueue(("tick", () => { }));
         }
+        steps.Enqueue(("menus and modes", () =>
+        {
+            Context = "menus"; capture = true;
+            Append("-- laptop menu, ghosts, mini-games");
+            ModMenu.SelfCheck(Bad, Ok);
+            MiniGames.SelfTest(Ok, Bad);
+            try
+            {
+                RoleState.Assigned[host.PlayerId] = Opts.Roles.First();
+                Append("  game summary preview: " + (GameSummary.Build() ?? "<nothing>").Replace("\n", " | "));
+            }
+            catch (Exception e) { Append("PROBLEM: game summary crashed: " + e.GetBaseException().Message); }
+            finally { RoleState.Assigned.Clear(); }
+        }));
         steps.Enqueue(("commands", () =>
         {
             Context = "commands"; capture = true;
@@ -209,8 +255,8 @@ public static class SelfTest
         steps.Enqueue(("finish", () =>
         {
             Context = null; capture = false; done = true; running = false;
-            NR.Reset(); RoleState.Assigned.Clear();
-            Append($"==== AUTO TEST END: warnings and errors during the test: {Hits} ====");
+            RoleHub.Reset(); RoleState.Assigned.Clear();
+            Append($"==== AUTO TEST END: warnings and errors during the test: {Hits}, problems: {runProblems} ====");
         }));
     }
 
@@ -264,7 +310,7 @@ public static class SelfTest
                     try
                     {
                         var s1 = RoleLogic.NameStatus(p, role, ru);
-                        var s2 = NR.Status(p, role);
+                        var s2 = RoleHub.Status(p, role);
                         var s3 = RoleGuide.Line(role, ru);
                         if (string.IsNullOrEmpty(s2)) { bad++; Append($"PROBLEM: role {role.Id}: empty status text"); }
                     }
@@ -273,6 +319,9 @@ public static class SelfTest
                 if (RoleLogic.RealImpNeutrals.Contains(role.Id) && !RoleLogic.IsImpRole(p.Data.RoleType))
                     Append($"PROBLEM: neutral killer {role.Id} is not a vanilla impostor-team role (vanilla={p.Data.RoleType}), kills will not work");
             }
+            try { Append("  game summary preview: " + (GameSummary.Build() ?? "<nothing>").Replace("\n", " | ")); }
+            catch (Exception e) { bad++; Append("PROBLEM: game summary crashed: " + e.GetBaseException().Message); }
+            if (MiniGames.Fog != null) Append("  fog mini-game: " + (MiniGames.Fog.Value ? "ON" : "off"));
             Append($"GAME START CHECK: roles tested {n}, problems {bad}");
         }
         catch (Exception e) { Append("SelfTest.OnGameStart crashed: " + e); }

@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace AshesOfDisaster;
 
-public static partial class Roles75
+public static partial class ExpansionRoles
 {
     static readonly System.Random rng = new();
     static readonly Dictionary<string, IntOpt> X = new();

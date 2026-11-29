@@ -25,6 +25,7 @@ public static class Translator
 
         ["opt.NoEndFewPlayers"] = ("Не заканчивать игру при 3 игроках и меньше (тест)", "Never end the game with 3 players or fewer (testing)"),
         ["opt.NoGameEnd"] = ("Игра не заканчивается", "No game end"),
+        ["opt.GameSummary"] = ("Итоги игры в чате", "Game summary in chat"),
         ["opt.SyncButtonMode"] = ("Общий лимит кнопок", "Synced emergency buttons"),
         ["opt.SyncedButtonCount"] = ("Кнопок на всех", "Buttons for everyone"),
         ["opt.KillCooldownPercent"] = ("Кулдаун убийства (%)", "Kill cooldown (%)"),
@@ -78,6 +79,8 @@ public static class Translator
 
     public static string T(string key, PlayerControl p = null)
         => D.TryGetValue(key, out var v) ? (IsRu(p) ? v.ru : v.en) : key;
+
+    public static bool Has(string key) => D.ContainsKey(key);
 
     public static string T(string key, PlayerControl p, params object[] a) => string.Format(T(key, p), a);
 }

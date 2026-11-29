@@ -16,7 +16,7 @@ public static class LobbyGames
     static byte bestId = 255; static int bestRoll; static float rollEnds;
     static int quizAnswer; static string quizText; static float quizEnds;
 
-    public static void Define(ConfigFile c) { }
+    public static void Define(ConfigFile c) => MiniGames.Define(c);
 
     static bool GamesOn => true;
     static float nextHint;

@@ -65,7 +65,7 @@ public static class Extras
 
     static void ClearCooldowns(byte id)
     {
-        Roles75.ResetCooldowns(id); Roles30.ResetCooldowns(id); NR.ResetCooldowns(id); Plumber.ResetCooldowns(id); Pinkman.ResetCooldowns(id);
+        ExpansionRoles.ResetCooldowns(id); ClassicRoles.ResetCooldowns(id); RoleHub.ResetCooldowns(id); Plumber.ResetCooldowns(id); Pinkman.ResetCooldowns(id);
     }
 
     public static void OnAssigned()

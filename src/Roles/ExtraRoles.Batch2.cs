@@ -6,7 +6,7 @@ using UnityEngine;
 namespace AshesOfDisaster;
 
 // 40 новых ролей: по 10 мирных, предателей, нейтралов и мистиков.
-public static partial class Extra33
+public static partial class ExtraRoles
 {
     class Spot { public string Kind; public byte Owner, Target; public Vector2 Pos; public float Until, Next; public List<byte> Seen = new(); }
     static readonly List<Spot> spots = new();

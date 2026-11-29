@@ -116,7 +116,7 @@ public static class Freeman
             var s = S(p.PlayerId);
             if (Time.time - s.LastVent < 1.5f) return;
             s.LastVent = Time.time;
-            Extra33.QueueBoot(p.PlayerId, ventId);
+            ExtraRoles.QueueBoot(p.PlayerId, ventId);
             int n = (s.Mode + 1) % 3;
             if (n == 2 && s.Stage < 5) n = 0;
             s.Mode = n;
@@ -278,7 +278,7 @@ public static class FreemanVentPatch
     {
         try { Freeman.OnVent(__instance.myPlayer, id); } catch { }
         try { Buttons.Vent(__instance.myPlayer, id); } catch { }
-        try { Extra33.OnVent(__instance.myPlayer, id); } catch { }
+        try { ExtraRoles.OnVent(__instance.myPlayer, id); } catch { }
         try { God.OnVent(__instance.myPlayer, id); } catch { }
         return true;
     }
