@@ -11,7 +11,7 @@ public class Plugin : BasePlugin
 {
     public const string Id = "com.niko.ashesofdisaster";
     public const string Name = "Ashes of Disaster";
-    public const string Version = "4.0.0";
+    public const string Version = "4.1.0";
     public const string Creators = "niko";
     public const string Discord = "discord.gg/rzrph6v2rV";
 

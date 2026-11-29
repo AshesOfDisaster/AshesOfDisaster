@@ -1,14 +1,6 @@
 # Changelog / Список изменений
 
-## 4.0.0
-- RU: большое обновление, 10 новых ролей, все работают от питомца. Мирные: Магнит (притягивает игроков вокруг), Радар (сколько игроков рядом и в какой комнате ближайший), Страж (щит ближайшему игроку), Снеговик (замораживает ближайшего). Предатели: Крюк (подтягивает жертву к себе), Толкач (отбрасывает ближайшего), Оглушитель (замораживает игроков рядом на 2 с). Мистики: Меняла (меняет тебя местами с ближайшим), Тасовщик (меняет местами двух игроков), Искривитель (отправляет тебя и ближайшего к случайным дверям). Игроков никогда не сдвигает сквозь стены и не трогает тех, кто в люке.
-- RU: вкладка «Мини-игр» убрана из ноутбука, мини-игры в лобби теперь всегда включены.
-- EN: big update, 10 new roles, all use the pet. Crew: Magnet (pulls players around you), Radar (how many players are near and which room the closest one is in), Guardian (a shield for the nearest player), Snowman (freezes the nearest player). Impostors: Hook (drags a victim to you), Shover (shoves the nearest player away), Stunner (freezes nearby players for 2 s). Mystics: Exchanger (swaps you with the nearest player), Shuffler (swaps two players), Warper (sends you and the nearest player to random doors). Players are never moved through walls and players inside a vent are left alone.
-- EN: the Mini-games tab is removed from the laptop, lobby mini-games are now always on.
-- RU: обновлена ссылка на Discord-сервер.
-- EN: the Discord server link is updated.
-- RU: в README доля ИИ в проекте указана как 35%.
-- EN: the README now states the share of AI in the project as 35%.
+## 4.1.0
 - RU: итоги игры в чате: когда хост возвращается в лобби, мод пишет, кто какую роль играл, жив ли он и сколько у него убийств. Включается в настройках игры («Итоги игры в чате», по умолчанию включено).
 - EN: game summary in chat: when the host returns to the lobby the mod lists who played which role, whether they survived and their kill count. Toggle it in the game settings ("Game summary in chat", on by default).
 - RU: новая роль предателя Ключ: питомцем убивает ближайшего не-предателя и выбрасывает его тело в космос, о теле нельзя доложить.
@@ -25,6 +17,16 @@
 - EN: fixed after the self-test log: the Hunter role chance and hit chance shared one config key and changed together (the hit chance is now its own setting and resets to 60); Builder, Psychologist, Welder and Cloud now show the first sentence of their description as the status instead of nothing; roles that do not exist were removed from the pet role list; the self-test no longer complains about hidden settings.
 - RU: порядок в коде: исходники разложены по папкам (Roles, Gamemodes, Patches, Modules), классы с номерами в названии переименованы по смыслу (Extra33 → ExtraRoles, Roles30 → ClassicRoles, Roles75 → ExpansionRoles, NR → RoleHub, Psy → Psychologist), у десяти новых ролей названия переменных стали обычными. Поведение мода не менялось.
 - EN: code tidy-up: the sources are split into folders (Roles, Gamemodes, Patches, Modules), classes with numbers in their names are renamed by meaning (Extra33 → ExtraRoles, Roles30 → ClassicRoles, Roles75 → ExpansionRoles, NR → RoleHub, Psy → Psychologist), and the ten new roles use ordinary variable names. The mod behaves the same.
+
+## 4.0.0
+- RU: большое обновление, 10 новых ролей, все работают от питомца. Мирные: Магнит (притягивает игроков вокруг), Радар (сколько игроков рядом и в какой комнате ближайший), Страж (щит ближайшему игроку), Снеговик (замораживает ближайшего). Предатели: Крюк (подтягивает жертву к себе), Толкач (отбрасывает ближайшего), Оглушитель (замораживает игроков рядом на 2 с). Мистики: Меняла (меняет тебя местами с ближайшим), Тасовщик (меняет местами двух игроков), Искривитель (отправляет тебя и ближайшего к случайным дверям). Игроков никогда не сдвигает сквозь стены и не трогает тех, кто в люке.
+- RU: вкладка «Мини-игр» убрана из ноутбука, мини-игры в лобби теперь всегда включены.
+- EN: big update, 10 new roles, all use the pet. Crew: Magnet (pulls players around you), Radar (how many players are near and which room the closest one is in), Guardian (a shield for the nearest player), Snowman (freezes the nearest player). Impostors: Hook (drags a victim to you), Shover (shoves the nearest player away), Stunner (freezes nearby players for 2 s). Mystics: Exchanger (swaps you with the nearest player), Shuffler (swaps two players), Warper (sends you and the nearest player to random doors). Players are never moved through walls and players inside a vent are left alone.
+- EN: the Mini-games tab is removed from the laptop, lobby mini-games are now always on.
+- RU: обновлена ссылка на Discord-сервер.
+- EN: the Discord server link is updated.
+- RU: в README доля ИИ в проекте указана как 35%.
+- EN: the README now states the share of AI in the project as 35%.
 
 ## 3.69
 - RU: исправления. Вентилятор: если проверка стены даёт сбой, игрока больше не телепортирует сквозь стену, а сдутые игроки получают подсказку. Вымогатель: пассивка тоже соблюдает лимит в 2 взлома. Чумной доктор: вылеченный от взлома Вымогателя игрок больше не ждёт выкуп, ему приходит сообщение. Поправлены отступы в коде.
